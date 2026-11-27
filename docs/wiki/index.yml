@@ -10,7 +10,7 @@ sections:
   - title: {de: Für Spieler, en: For players}
     audience: player
     pages:
-      - {id: tasten, file: tasten.md, title: {de: Tasten für Spieler, en: Keys for players}}
+      - {id: tasten, file: tasten.md, title: {de: Kacheln für Spieler, en: Cards for players}}
   - title: {de: Für Admins, en: For admins}
     audience: admin
     pages:

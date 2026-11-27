@@ -9,11 +9,11 @@ import {
 	type WillDisappearEvent,
 } from "@elgato/streamdeck";
 import type { JsonObject } from "@elgato/utils";
-import { connection, type DeckState, type DeckTile } from "../lib/connection";
+import { connection, type DeckState } from "../lib/connection";
 import { countdown, decimal } from "../lib/format";
 import { lang, t } from "../lib/i18n";
-import { renderDial, tone } from "../lib/render";
-import { dialChart, dialList, dialValue } from "../lib/render-dial";
+import { renderDial } from "../lib/render";
+import { dialChart, dialValue } from "../lib/render-dial";
 
 /** How long a second press counts as confirmation. */
 const CONFIRM_MILLIS = 5_000;
@@ -184,41 +184,6 @@ export class PerformanceDial extends MRadminDial {
 	}
 }
 
-// ------------------------------------------------------------------ chunk loaders
-
-/** Chunk loaders: turning goes through the player's loaders, pressing switches the one shown (with approval). */
-@action({ UUID: "at.marcelr.mradmin.dial-chunkloader" })
-export class ChunkloaderDial extends MRadminDial {
-	private loaders(state: DeckState): DeckTile[] {
-		return state.tiles.filter((tile) => tile.kind === "chunkloader");
-	}
-
-	protected override places(state: DeckState): number {
-		return this.loaders(state).length;
-	}
-
-	protected override picture(state: DeckState, entry: Entry<JsonObject>): string {
-		const list = this.loaders(state);
-		const tile = list[Math.min(entry.index, list.length - 1)];
-		if (!tile) {
-			return dialValue("grid", "Chunkloader", "–", "off", t("dial.noLoaders"));
-		}
-		const position = `${Math.min(entry.index, list.length - 1) + 1}/${list.length}`;
-		const detail = !state.me.control ? `${tile.detail} · ${t("viewOnly")}` : tile.detail;
-		return dialValue("grid", `${tile.title}  ${position}`, tile.value, tone(tile.tone), detail);
-	}
-
-	protected override async press(entry: Entry<JsonObject>, state: DeckState): Promise<void> {
-		const list = this.loaders(state);
-		const tile = list[Math.min(entry.index, list.length - 1)];
-		if (!tile || !tile.pressable || !state.me.control) {
-			await entry.action.showAlert();
-			return;
-		}
-		await this.act(entry, { action: "module", module: tile.module, tile: tile.id });
-	}
-}
-
 // ------------------------------------------------------------------ restart
 
 /**
@@ -280,32 +245,5 @@ export class RestartDial extends MRadminDial {
 			const minutes = choices[Math.min(entry.index, choices.length - 1)] ?? 15;
 			await this.act(entry, { action: "restart", delay: String(minutes * 60_000) });
 		}
-	}
-}
-
-// ------------------------------------------------------------------ players
-
-/** Players online with their heads, turning scrolls; for the team with ping and world. Press opens the start page. */
-@action({ UUID: "at.marcelr.mradmin.dial-players" })
-export class PlayersDial extends MRadminDial {
-	protected override places(state: DeckState): number {
-		return Math.max(1, (state.players?.length ?? 0) - 2);
-	}
-
-	protected override picture(state: DeckState, entry: Entry<JsonObject>): string {
-		const players = state.players ?? [];
-		const start = Math.min(entry.index, Math.max(0, players.length - 3));
-		const rows = players.slice(start, start + 3).map((p) => ({
-			image: connection.head(p.uuid),
-			name: p.name,
-			info: p.ping !== undefined ? `${p.ping} ms · ${p.world ?? ""}` : undefined,
-		}));
-		const server = state.server;
-		return dialList("users", t("dial.players"), players.length > 0 ? "good" : "off", rows,
-			server ? `${server.online}/${server.max}` : "", t("dial.nobody"));
-	}
-
-	protected override page(state: DeckState): string {
-		return state.me.team ? "/admin/community/players" : "/";
 	}
 }

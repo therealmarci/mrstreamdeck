@@ -14,9 +14,11 @@ for (let i = 0; i < rest.length; i++) {
 	if (rest[i] === "--press") presses.push(rest[++i]);
 	else actions.push(rest[i]);
 }
+// "stats@dial" puts a card on a dial instead of a key, "stats={...}" gives it settings.
 const settingsOf = (a) => {
-	const [name, json] = a.split("=");
-	return { name, settings: json ? JSON.parse(json) : {} };
+	const [head, json] = a.split("=");
+	const [name, place] = head.split("@");
+	return { name, dial: place === "dial" || name.startsWith("dial"), settings: json ? JSON.parse(json) : {} };
 };
 const port = 28_000 + Math.floor(Math.random() * 1000);
 const server = new WebSocketServer({ port });
@@ -30,8 +32,8 @@ server.on("connection", (socket) => {
 		if (m.event === "registerPlugin") {
 			// keys appear
 			actions.forEach((a, i) => {
-				const { name, settings } = settingsOf(a);
-				const controller = name.startsWith("dial") ? "Encoder" : "Keypad";
+				const { name, settings, dial } = settingsOf(a);
+				const controller = dial ? "Encoder" : "Keypad";
 				send({ event: "willAppear", action: `at.marcelr.mradmin.${name}`, context: `ctx${i}`, device: "dev1",
 					payload: { settings, coordinates: { column: i % 5, row: Math.floor(i / 5) }, controller, isInMultiAction: false } });
 			});
@@ -68,7 +70,7 @@ const child = spawn(process.execPath, ["bin/plugin.js", "-port", String(port), "
 setTimeout(() => {
 	child.kill();
 	server.close();
-	const step = actions.some((a) => a.startsWith("dial")) ? 210 : 152;
+	const step = actions.some((a) => settingsOf(a).dial) ? 210 : 152;
 	const cells = actions.map((a, i) => {
 		const img = images.get(`ctx${i}`);
 		if (!img) return "";

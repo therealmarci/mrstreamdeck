@@ -21,7 +21,8 @@ export type DeckState = {
 	serverName: string;
 	me: { name: string; uuid: string; online: boolean; team: boolean; control: boolean };
 	players?: { name: string; uuid: string; ping?: number; world?: string }[];
-	server?: { online: number; max: number };
+	server?: { online: number; max: number; tps?: number };
+	alerts?: { title: string; critical: boolean }[];
 	restart?: { at: number; restart: boolean; countdown: boolean; planned: boolean; reason: string };
 	maintenance?: { phase: string; title?: string; start?: number; end?: number };
 	inbox?: { unread: number; alarm: boolean };

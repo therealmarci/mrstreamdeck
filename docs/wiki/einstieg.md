@@ -3,9 +3,9 @@
 **Dein Minecraft-Server auf deinen Tasten:** MRstreamdeck ist ein Plugin für das Elgato Stream Deck. Es zeigt dir, was auf einem Server mit **MRadmin** los ist - Spieler online, deine Tickets, deine Chunkloader, dein letztes Duell, und fürs Team Leistung, Warnungen und Neustarts.
 
 ## Was kann MRstreamdeck?
-- **Für Spieler:** Server-Übersicht, nächster Neustart, Posteingang, eigene Tickets, eine Spielstatistik nach Wahl, Schlafabstimmung, Chunkloader an/aus, letztes Duell und Duell-Bilanz. → [Tasten für Spieler](tasten.md)
+- **Für Spieler:** drei Kacheln - **Server** (wechselt zwischen Spielern online, TPS, nächstem Neustart und deiner Post; Warnungen und Wartungen kommen dazu), **Chunkloader** an/aus und eine **Statistik** nach Wahl. → [Kacheln für Spieler](tasten.md)
 - **Fürs Team:** Leistung mit Kurve, Warnungen, Tickets des Servers, Chunkloader-Warnungen, Duelle zur Prüfung, Wartung, Warteraum, Staff-Chat, Admin-Modus, Neustart und Ankündigungen. → [Tasten fürs Team](team-tasten.md)
-- **Stream Deck +:** ein Überblick auf dem Drehregler - drehen blättert durch die wichtigsten Werte.
+- **Stream Deck +:** alle Spieler-Kacheln auch als Drehregler (drehen blättert), dazu Leistung live und Neustart fürs Team.
 - **Sicher:** Jede Taste zeigt nur, was du auch in der Weboberfläche siehst. Tasten mit Wirkung (Neustart, Admin-Modus, Ankündigung) brauchen einen zweiten Druck.
 
 | Auf einen Blick | |

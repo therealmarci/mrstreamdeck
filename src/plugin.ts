@@ -1,9 +1,7 @@
 import streamDeck from "@elgato/streamdeck";
-import { OverviewDialAction } from "./actions/dial";
-import { ChunkloaderDial, PerformanceDial, PlayersDial, RestartDial } from "./actions/dials";
-import { CountdownAction, InboxAction, SleepAction, StatsAction } from "./actions/player";
-import { ChunkloaderAction, ChunkWarningsAction, DuelAction, PluginAction, ReviewAction } from "./actions/plugins";
-import { ServerAction } from "./actions/server";
+import { ChunkloaderCard, ServerCard, StatsCard } from "./actions/cards";
+import { PerformanceDial, RestartDial } from "./actions/dials";
+import { ChunkWarningsAction, ReviewAction } from "./actions/plugins";
 import {
 	AdminModeAction,
 	AlertsAction,
@@ -21,14 +19,12 @@ import { connection } from "./lib/connection";
 streamDeck.logger.setLevel("info");
 
 for (const action of [
-	// everyone
-	new ServerAction(), new TicketsAction(), new InboxAction(), new CountdownAction(), new StatsAction(), new SleepAction(),
-	new ChunkloaderAction(), new DuelAction(),
+	// everyone - each as a key and as a dial of the Stream Deck +
+	new ServerCard(), new ChunkloaderCard(), new StatsCard(),
 	// team
-	new PerformanceAction(), new AlertsAction(), new ChunkWarningsAction(), new ReviewAction(), new MaintenanceAction(),
-	new WaitroomAction(), new StaffChatAction(), new AdminModeAction(), new RestartAction(), new AnnounceAction(),
-	// any plugin, the dial of the Stream Deck +
-	new PluginAction(), new OverviewDialAction(), new PlayersDial(), new ChunkloaderDial(), new PerformanceDial(), new RestartDial(),
+	new TicketsAction(), new PerformanceAction(), new AlertsAction(), new ChunkWarningsAction(), new ReviewAction(),
+	new MaintenanceAction(), new WaitroomAction(), new StaffChatAction(), new AdminModeAction(), new RestartAction(),
+	new AnnounceAction(), new PerformanceDial(), new RestartDial(),
 ]) {
 	streamDeck.actions.registerAction(action);
 }

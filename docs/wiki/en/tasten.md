@@ -1,31 +1,39 @@
-# Keys for players
+# Cards for players
 
-Every key shows a symbol and a title at the top, the value in the middle and a coloured stripe at the bottom: **green** all good, **yellow** watch out, **red** problem, **blue** note, **grey** off or nothing going on. Pressing opens the matching page of the web interface - except for keys that switch something.
+There are three cards for players. Each works as a **normal key** and, on the **Stream Deck +**, as a **dial** with the display above it.
 
-| Key | Shows | Press |
+Every card shows a symbol with a label at the top, the value large in the middle and a short line below. A bar at the bottom shows the state: **green** all good, **yellow** attention, **red** problem, **blue** note, **grey** off or nothing going on. If a card has several pages, the bar is split into segments - the bright segment is the page shown right now.
+
+| Card | Shows | Press (key) |
 |---|---|---|
-| **Server overview** | players online / maximum; below a restart countdown or maintenance | start page |
-| **Next restart** | countdown to the next restart, stop or maintenance | start page |
-| **Inbox** | unread notifications (news, changelogs, answers) | start page |
-| **Tickets** | your open tickets, blue on a new answer | your tickets |
-| **Statistics** | one of your game statistics - which one, you choose in the settings of the key | statistics page |
-| **Sleep vote** | at night: how many sleep / how many are needed (in your world) | start page |
-| **Chunk loader** | state of one of your chunk loaders (on, off, locked …) and its size | **switches it on or off** (only if the Stream Deck [may switch](verbinden.md#view-only-or-also-switch)) |
-| **Duel** | your last duel (win, loss, opponent, kit) or your record | your duels |
-| **Plugin key** | any key a plugin offers - also of later plugins | depends on the key |
+| **Server** | changes every 5 seconds between the pages below | opens the matching page of the web interface |
+| **Chunk loader** | name, state (on, off, locked …) and size of one of your chunk loaders - your own or one you are invited to | **switches it on or off** (only if the Stream Deck [may switch](verbinden.md#view-only-or-also-switch)) |
+| **Statistics** | one of your game statistics | statistics page |
 
 > [!TIP]
-> Which chunk loader, or last duel versus record: choose it in the settings of the key under **Key**. "Automatic" takes the first one.
+> Which chunk loader or which statistic: choose it in the settings of the key. Without a choice the key takes the first chunk loader or the play time.
 
-Chunk loader, duel and sleep keys only exist when the server has MRchunks, MRpvp or MRsleep.
+The chunk loader card only exists if the server has MRchunks.
+
+## The pages of the server card
+| Page | Shows |
+|---|---|
+| **Warning** | an active warning of the server (red critical, yellow warning) - every warning has a page of its own and comes first |
+| **Maintenance** | an announced maintenance: countdown to its start (more than a day ahead: day and time) |
+| **Players** | players online / maximum |
+| **TPS** | the performance of the server (smooth, strained, lagging) |
+| **Restart** | the next restart or stop: countdown, for planned restarts the time |
+| **Inbox** | your unread notifications (red on a crash) |
+
+While a maintenance runs, the server card shows **only the maintenance** with the time until its end.
 
 ## Stream Deck +
-On the Stream Deck + the dials use the display above them:
+As a dial, every card shows the same on the display:
 
-| Dial | Display | Turn | Press / tap |
-|---|---|---|---|
-| **Overview** | server, performance (team), tickets, warnings (team), inbox, next restart | goes through them | opens the page in the browser |
-| **Players online** | up to three players with their head (team: with ping and world), how many are online at the top | scrolls | opens the web interface |
-| **Chunk loader** | name, state and size of one of your chunk loaders | goes through your chunk loaders | **switches it on or off** (only if the Stream Deck [may switch](verbinden.md#view-only-or-also-switch)) |
+| Dial | Turn | Press / tap |
+|---|---|---|
+| **Server** | goes through the pages (after 15 seconds it goes on by itself) | opens the matching page of the web interface |
+| **Chunk loader** | goes through your chunk loaders | **switches the one shown on or off** |
+| **Statistics** | goes through your statistics | statistics page |
 
-The team also has **Performance live** and **Restart** as dials - see [Keys for the team](team-tasten.md#stream-deck-).
+For the team there are also **Performance live** and **Restart** as dials - see [Keys for the team](team-tasten.md#stream-deck-).

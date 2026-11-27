@@ -72,14 +72,6 @@ abstract class PluginTileAction extends MRadminAction<Settings> {
 	}
 }
 
-/** Chunk loader on/off (MRchunks): one of the player's loaders, press switches it. */
-@action({ UUID: "at.marcelr.mradmin.chunkloader" })
-export class ChunkloaderAction extends PluginTileAction {
-	protected kinds = ["chunkloader"];
-	protected icon: Icon = "grid";
-	protected empty = "Chunkloader";
-}
-
 /** Warnings of the chunk loaders for the team (MRchunks): locked, disabled by lag, conspicuous. */
 @action({ UUID: "at.marcelr.mradmin.chunkwarnings" })
 export class ChunkWarningsAction extends PluginTileAction {
@@ -88,26 +80,10 @@ export class ChunkWarningsAction extends PluginTileAction {
 	protected empty = "Chunkloader";
 }
 
-/** Last duel or own duel record (MRpvp). */
-@action({ UUID: "at.marcelr.mradmin.duel" })
-export class DuelAction extends PluginTileAction {
-	protected kinds = ["duel", "duel-stats"];
-	protected icon: Icon = "swords";
-	protected empty = "Duell";
-}
-
 /** Rounds waiting for a review (MRpvp, team). */
 @action({ UUID: "at.marcelr.mradmin.review" })
 export class ReviewAction extends PluginTileAction {
 	protected kinds = ["review"];
 	protected icon: Icon = "swords";
 	protected empty = "Review";
-}
-
-/** Any key of any plugin (also plugins that come later). */
-@action({ UUID: "at.marcelr.mradmin.plugin" })
-export class PluginAction extends PluginTileAction {
-	protected kinds: string[] = [];
-	protected icon: Icon = "box";
-	protected empty = "Plugin";
 }

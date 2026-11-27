@@ -22,7 +22,7 @@ const CONFIRM_MILLIS = 5_000;
  * Subclasses only say what they show ({@link view}) and what a press does ({@link pressed}).
  */
 export abstract class MRadminAction<S extends JsonObject = JsonObject> extends SingletonAction<S> {
-	private shown = new Map<string, { action: Action<S>; settings: S }>();
+	protected shown = new Map<string, { action: Action<S>; settings: S }>();
 	private asked = new Map<string, number>();
 
 	constructor() {
@@ -73,7 +73,8 @@ export abstract class MRadminAction<S extends JsonObject = JsonObject> extends S
 		await action.setTitle("");
 	}
 
-	private tile(settings: S, id: string): Tile {
+	/** The key while not connected (set up, code, offline …) - null when connected. */
+	protected statusTile(): Tile | null {
 		switch (connection.status) {
 			case "setup":
 				return { icon: "link", title: t("setup.title"), value: t("setup.value"), detail: t("setup.detail"), tone: "info" };
@@ -87,6 +88,14 @@ export abstract class MRadminAction<S extends JsonObject = JsonObject> extends S
 				return { icon: "shield", title: t("setup.title"), value: t("noPermission.value"), detail: "mradmin.deck", tone: "off" };
 			case "off":
 				return { icon: "server", title: t("setup.title"), value: t("off.value"), detail: t("off.detail"), tone: "off" };
+		}
+		return null;
+	}
+
+	private tile(settings: S, id: string): Tile {
+		const status = this.statusTile();
+		if (status) {
+			return status;
 		}
 		const state = connection.state;
 		const tile = state ? this.view(state, settings) : null;
@@ -135,7 +144,7 @@ export abstract class MRadminAction<S extends JsonObject = JsonObject> extends S
 
 	/** Refuses a press with a warning triangle. */
 	protected async refuse(action: Action<S>): Promise<void> {
-		if (action.isKey()) {
+		if (action.isKey() || action.isDial()) {
 			await action.showAlert();
 		}
 	}
@@ -143,6 +152,11 @@ export abstract class MRadminAction<S extends JsonObject = JsonObject> extends S
 	/** Runs a press at MRadmin and shows the result (tick or warning triangle). */
 	protected async act(action: Action<S>, body: Record<string, unknown>): Promise<void> {
 		const refused = await connection.press(body);
+		if (refused && action.isDial()) {
+			streamDeck.logger.warn(`Press refused: ${refused}`);
+			await action.showAlert();
+			return;
+		}
 		if (!action.isKey()) {
 			return;
 		}

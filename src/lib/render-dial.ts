@@ -54,31 +54,6 @@ export function dialChart(icon: Icon, title: string, value: string, tone: Tone, 
 	return frame(tone, parts);
 }
 
-export type DialRow = { image?: string; name: string; info?: string };
-
-/** Up to three rows (e.g. players with their heads), a hint where in the list we are on the right of the header. */
-export function dialList(icon: Icon, title: string, tone: Tone, rows: DialRow[], position: string, empty: string): string {
-	const parts = header(icon, title, tone, position);
-	if (rows.length === 0) {
-		parts.push(`<text x="${W / 2}" y="58" text-anchor="middle" font-family="${FONT}" font-size="13" fill="${COLORS.muted}">${escape(empty)}</text>`);
-	}
-	rows.slice(0, 3).forEach((row, i) => {
-		const y = 28 + i * 22;
-		if (row.image) {
-			parts.push(`<image href="${row.image}" x="6" y="${y}" width="18" height="18" style="image-rendering:pixelated"/>`);
-		} else {
-			parts.push(`<rect x="6" y="${y}" width="18" height="18" rx="3" fill="${COLORS.off}"/>`);
-		}
-		const info = row.info ? fit(row.info, 11, 9, 70) : null;
-		const name = fit(row.name, 14, 10, info ? 100 : 166, true);
-		parts.push(`<text x="30" y="${y + 14}" font-family="${FONT}" font-size="${name.size}" font-weight="600" fill="${COLORS.text}">${escape(name.text)}</text>`);
-		if (info) {
-			parts.push(`<text x="${W - 6}" y="${y + 14}" text-anchor="end" font-family="${FONT}" font-size="${info.size}" fill="${COLORS.muted}">${escape(info.text)}</text>`);
-		}
-	});
-	return frame(tone, parts);
-}
-
 /** A big value in the middle, a line below and optionally a bar (0..1, e.g. time left of a countdown). */
 export function dialValue(icon: Icon, title: string, value: string, tone: Tone, detail = "", bar?: number, flash = false): string {
 	const color = COLORS[tone];

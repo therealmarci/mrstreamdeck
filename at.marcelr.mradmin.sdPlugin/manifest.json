@@ -3,7 +3,7 @@
 	"Name": "MRadmin",
 	"Version": "0.1.0.0",
 	"Author": "MRtechnology",
-	"Description": "Your Minecraft server on your keys: players online, tickets, chunk loaders, duels, restarts and more - for players and the team of servers with MRadmin.",
+	"Description": "Your Minecraft server on your keys and dials: players, TPS, restarts, your chunk loaders and statistics - and for the team of servers with MRadmin the tools of the administration.",
 	"URL": "https://mrtechnology.marcelr.at/wiki/mrstreamdeck/",
 	"Category": "MRadmin",
 	"CategoryIcon": "imgs/plugin/category-icon",
@@ -30,20 +30,79 @@
 	"UUID": "at.marcelr.mradmin",
 	"Actions": [
 		{
-			"Name": "Server overview",
+			"Name": "Server",
 			"UUID": "at.marcelr.mradmin.server",
 			"Icon": "imgs/actions/server/icon",
-			"Tooltip": "Players online, restarts and maintenance - for the team also the TPS.",
+			"Tooltip": "Goes through players online, TPS, the next restart and your unread notifications - warnings and maintenance come in as their own page.",
 			"PropertyInspectorPath": "ui/settings.html",
 			"Controllers": [
-				"Keypad"
+				"Keypad",
+				"Encoder"
 			],
 			"States": [
 				{
 					"Image": "imgs/actions/server/key",
 					"ShowTitle": false
 				}
-			]
+			],
+			"Encoder": {
+				"layout": "layouts/dial.json",
+				"TriggerDescription": {
+					"Rotate": "Previous / next page",
+					"Push": "Open in the browser",
+					"Touch": "Open in the browser"
+				}
+			}
+		},
+		{
+			"Name": "Chunk loader",
+			"UUID": "at.marcelr.mradmin.chunkloader",
+			"Icon": "imgs/actions/chunkloader/icon",
+			"Tooltip": "One of your chunk loaders (own or invited to) - press to switch it on or off.",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad",
+				"Encoder"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/chunkloader/key",
+					"ShowTitle": false
+				}
+			],
+			"Encoder": {
+				"layout": "layouts/dial.json",
+				"TriggerDescription": {
+					"Rotate": "Previous / next chunk loader",
+					"Push": "Switch on/off",
+					"Touch": "Switch on/off"
+				}
+			}
+		},
+		{
+			"Name": "Statistics",
+			"UUID": "at.marcelr.mradmin.stats",
+			"Icon": "imgs/actions/stats/icon",
+			"Tooltip": "One of your game statistics.",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad",
+				"Encoder"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/stats/key",
+					"ShowTitle": false
+				}
+			],
+			"Encoder": {
+				"layout": "layouts/dial.json",
+				"TriggerDescription": {
+					"Rotate": "Previous / next statistic",
+					"Push": "Open in the browser",
+					"Touch": "Open in the browser"
+				}
+			}
 		},
 		{
 			"Name": "Tickets",
@@ -62,102 +121,6 @@
 			]
 		},
 		{
-			"Name": "Inbox",
-			"UUID": "at.marcelr.mradmin.inbox",
-			"Icon": "imgs/actions/inbox/icon",
-			"Tooltip": "Unread notifications - red on a crash.",
-			"PropertyInspectorPath": "ui/settings.html",
-			"Controllers": [
-				"Keypad"
-			],
-			"States": [
-				{
-					"Image": "imgs/actions/inbox/key",
-					"ShowTitle": false
-				}
-			]
-		},
-		{
-			"Name": "Next restart",
-			"UUID": "at.marcelr.mradmin.countdown",
-			"Icon": "imgs/actions/countdown/icon",
-			"Tooltip": "Countdown to the next restart, stop or maintenance.",
-			"PropertyInspectorPath": "ui/settings.html",
-			"Controllers": [
-				"Keypad"
-			],
-			"States": [
-				{
-					"Image": "imgs/actions/countdown/key",
-					"ShowTitle": false
-				}
-			]
-		},
-		{
-			"Name": "Statistics",
-			"UUID": "at.marcelr.mradmin.stats",
-			"Icon": "imgs/actions/stats/icon",
-			"Tooltip": "One of your game statistics.",
-			"PropertyInspectorPath": "ui/settings.html",
-			"Controllers": [
-				"Keypad"
-			],
-			"States": [
-				{
-					"Image": "imgs/actions/stats/key",
-					"ShowTitle": false
-				}
-			]
-		},
-		{
-			"Name": "Sleep vote",
-			"UUID": "at.marcelr.mradmin.sleep",
-			"Icon": "imgs/actions/sleep/icon",
-			"Tooltip": "How many sleep and how many are needed.",
-			"PropertyInspectorPath": "ui/settings.html",
-			"Controllers": [
-				"Keypad"
-			],
-			"States": [
-				{
-					"Image": "imgs/actions/sleep/key",
-					"ShowTitle": false
-				}
-			]
-		},
-		{
-			"Name": "Chunk loader",
-			"UUID": "at.marcelr.mradmin.chunkloader",
-			"Icon": "imgs/actions/chunkloader/icon",
-			"Tooltip": "One of your chunk loaders - press to switch it on or off.",
-			"PropertyInspectorPath": "ui/settings.html",
-			"Controllers": [
-				"Keypad"
-			],
-			"States": [
-				{
-					"Image": "imgs/actions/chunkloader/key",
-					"ShowTitle": false
-				}
-			]
-		},
-		{
-			"Name": "Duel",
-			"UUID": "at.marcelr.mradmin.duel",
-			"Icon": "imgs/actions/duel/icon",
-			"Tooltip": "Your last duel or your duel record.",
-			"PropertyInspectorPath": "ui/settings.html",
-			"Controllers": [
-				"Keypad"
-			],
-			"States": [
-				{
-					"Image": "imgs/actions/duel/key",
-					"ShowTitle": false
-				}
-			]
-		},
-		{
 			"Name": "Maintenance",
 			"UUID": "at.marcelr.mradmin.maintenance",
 			"Icon": "imgs/actions/maintenance/icon",
@@ -169,22 +132,6 @@
 			"States": [
 				{
 					"Image": "imgs/actions/maintenance/key",
-					"ShowTitle": false
-				}
-			]
-		},
-		{
-			"Name": "Plugin key",
-			"UUID": "at.marcelr.mradmin.plugin",
-			"Icon": "imgs/actions/plugin/icon",
-			"Tooltip": "Any key a plugin offers.",
-			"PropertyInspectorPath": "ui/settings.html",
-			"Controllers": [
-				"Keypad"
-			],
-			"States": [
-				{
-					"Image": "imgs/actions/plugin/key",
 					"ShowTitle": false
 				}
 			]
@@ -330,75 +277,6 @@
 				{
 					"Image": "imgs/actions/announce/key",
 					"ShowTitle": false
-				}
-			]
-		},
-		{
-			"Name": "Overview dial",
-			"UUID": "at.marcelr.mradmin.dial",
-			"Icon": "imgs/actions/dial/icon",
-			"Tooltip": "Stream Deck +: turn through server, performance, tickets, warnings, inbox and the next restart; press opens it.",
-			"PropertyInspectorPath": "ui/settings.html",
-			"Controllers": [
-				"Encoder"
-			],
-			"Encoder": {
-				"layout": "layouts/dial.json",
-				"TriggerDescription": {
-					"Rotate": "Next / previous",
-					"Push": "Open in the browser",
-					"Touch": "Open in the browser"
-				}
-			},
-			"States": [
-				{
-					"Image": "imgs/actions/dial/key"
-				}
-			]
-		},
-		{
-			"Name": "Players online (dial)",
-			"UUID": "at.marcelr.mradmin.dial-players",
-			"Icon": "imgs/actions/dial-players/icon",
-			"Tooltip": "Stream Deck +: players online with heads, turn to scroll; press opens the web interface.",
-			"PropertyInspectorPath": "ui/settings.html",
-			"Controllers": [
-				"Encoder"
-			],
-			"Encoder": {
-				"layout": "layouts/dial.json",
-				"TriggerDescription": {
-					"Rotate": "Next / previous",
-					"Push": "Open in the browser",
-					"Touch": "Open in the browser"
-				}
-			},
-			"States": [
-				{
-					"Image": "imgs/actions/dial-players/key"
-				}
-			]
-		},
-		{
-			"Name": "Chunk loader (dial)",
-			"UUID": "at.marcelr.mradmin.dial-chunkloader",
-			"Icon": "imgs/actions/dial-chunkloader/icon",
-			"Tooltip": "Stream Deck +: turn through your chunk loaders, press switches the one shown.",
-			"PropertyInspectorPath": "ui/settings.html",
-			"Controllers": [
-				"Encoder"
-			],
-			"Encoder": {
-				"layout": "layouts/dial.json",
-				"TriggerDescription": {
-					"Rotate": "Next / previous",
-					"Push": "Switch on/off",
-					"Touch": "Switch on/off"
-				}
-			},
-			"States": [
-				{
-					"Image": "imgs/actions/dial-chunkloader/key"
 				}
 			]
 		},

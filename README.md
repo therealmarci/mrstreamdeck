@@ -13,9 +13,9 @@
 - Für Spieler und das Team - jede Taste zeigt nur, was du auch in der Weboberfläche siehst
 
 ## Was kann MRstreamdeck?
-- **Für Spieler:** Server-Übersicht, Tickets, Posteingang, nächster Neustart, Statistik, Schlafabstimmung, Chunkloader an/aus, letztes Duell
+- **Für Spieler:** Server (Spieler online, TPS, nächster Neustart, Post, Warnungen, Wartung im Wechsel), Chunkloader an/aus, Statistik
 - **Fürs Team:** Leistung mit Kurve, Warnungen, Chunkloader-Warnungen, Duelle zur Prüfung, Wartung, Warteraum, Staff-Chat, Admin-Modus, Neustart, Ankündigung
-- **Stream Deck +:** Drehregler für Überblick, Spieler online, Chunkloader, Leistung live und Neustart
+- **Stream Deck +:** jede Spieler-Kachel auch als Drehregler, fürs Team Leistung live und Neustart
 
 ## Schnellstart
 1. Plugin installieren (Doppelklick auf die `.streamDeckPlugin`-Datei).

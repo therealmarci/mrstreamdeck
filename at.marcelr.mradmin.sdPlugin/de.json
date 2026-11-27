@@ -1,38 +1,22 @@
 {
 	"Name": "MRadmin",
-	"Description": "Dein Minecraft-Server auf deinen Tasten: Spieler online, Tickets, Chunkloader, Duelle, Neustarts und mehr - für Spieler und das Team von Servern mit MRadmin.",
+	"Description": "Dein Minecraft-Server auf deinen Tasten und Drehreglern: Spieler, TPS, Neustarts, deine Chunkloader und Statistiken - und fürs Team von Servern mit MRadmin die Werkzeuge der Verwaltung.",
 	"Category": "MRadmin",
 	"at.marcelr.mradmin.server": {
-		"Name": "Server-Übersicht",
-		"Tooltip": "Spieler online, Neustarts und Wartung - fürs Team auch die TPS."
+		"Name": "Server",
+		"Tooltip": "Wechselt zwischen Spielern online, TPS, nächstem Neustart und deinen ungelesenen Benachrichtigungen - Warnungen und Wartungen kommen als eigene Seite dazu."
 	},
 	"at.marcelr.mradmin.tickets": {
 		"Name": "Tickets",
 		"Tooltip": "Offene Tickets des Servers (Team) oder deine eigenen Tickets."
 	},
-	"at.marcelr.mradmin.inbox": {
-		"Name": "Posteingang",
-		"Tooltip": "Ungelesene Benachrichtigungen - rot bei einem Absturz."
-	},
-	"at.marcelr.mradmin.countdown": {
-		"Name": "Nächster Neustart",
-		"Tooltip": "Countdown bis zum nächsten Neustart, Stopp oder zur Wartung."
-	},
 	"at.marcelr.mradmin.stats": {
 		"Name": "Statistik",
 		"Tooltip": "Eine deiner Spielstatistiken."
 	},
-	"at.marcelr.mradmin.sleep": {
-		"Name": "Schlafabstimmung",
-		"Tooltip": "Wie viele schlafen und wie viele nötig sind."
-	},
 	"at.marcelr.mradmin.chunkloader": {
 		"Name": "Chunkloader",
-		"Tooltip": "Einer deiner Chunkloader - Drücken schaltet ihn an oder aus."
-	},
-	"at.marcelr.mradmin.duel": {
-		"Name": "Duell",
-		"Tooltip": "Dein letztes Duell oder deine Duell-Bilanz."
+		"Tooltip": "Einer deiner Chunkloader (eigener oder eingeladen) - Drücken schaltet ihn an oder aus."
 	},
 	"at.marcelr.mradmin.performance": {
 		"Name": "Team: Leistung",
@@ -73,22 +57,6 @@
 	"at.marcelr.mradmin.announce": {
 		"Name": "Team: Ankündigung",
 		"Tooltip": "Ankündigungsvorlage senden - zweimal drücken (Team)."
-	},
-	"at.marcelr.mradmin.plugin": {
-		"Name": "Plugin-Taste",
-		"Tooltip": "Eine beliebige Taste eines Plugins."
-	},
-	"at.marcelr.mradmin.dial": {
-		"Name": "Überblick-Drehregler",
-		"Tooltip": "Stream Deck +: durch Server, Leistung, Tickets, Warnungen, Posteingang und nächsten Neustart drehen; Drücken öffnet es."
-	},
-	"at.marcelr.mradmin.dial-players": {
-		"Name": "Spieler online (Drehregler)",
-		"Tooltip": "Stream Deck +: Spieler online mit Köpfen, drehen scrollt; Drücken öffnet die Weboberfläche."
-	},
-	"at.marcelr.mradmin.dial-chunkloader": {
-		"Name": "Chunkloader (Drehregler)",
-		"Tooltip": "Stream Deck +: durch deine Chunkloader drehen, Drücken schaltet den gezeigten."
 	},
 	"at.marcelr.mradmin.dial-performance": {
 		"Name": "Team: Leistung live (Drehregler)",
