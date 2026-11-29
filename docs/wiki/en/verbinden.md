@@ -2,6 +2,9 @@
 
 The Stream Deck connects to the **MRadmin web interface** of your server - with your account. For that it gets its own key, which only works for the Stream Deck and does not run out.
 
+> [!NOTE]
+> With both plugins installed (**MRadmin** and **MRadmin Team**), connecting one is enough - the other takes the connection over by itself. **Disconnect** in either of them disconnects both. In the web interface it is one device.
+
 ## With a code
 1. In the settings of an MRadmin key, enter the **server address** (the address you open the web interface with in the browser) and optionally a **name** for this Stream Deck (e.g. "Desk").
 2. **Connect with a code** - all MRadmin keys show the code, e.g. `K7Q-4MX`. It works for **5 minutes**.

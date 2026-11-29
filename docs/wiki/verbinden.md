@@ -2,6 +2,9 @@
 
 Das Stream Deck verbindet sich mit der **Weboberfläche von MRadmin** deines Servers - mit deinem Konto. Es bekommt dafür einen eigenen Schlüssel, der nur für das Stream Deck gilt und nicht abläuft.
 
+> [!NOTE]
+> Hast du beide Plugins installiert (**MRadmin** und **MRadmin Team**), reicht es, eines zu verbinden - das andere übernimmt die Verbindung von selbst. **Trennen** in einem der beiden trennt beide. In der Weboberfläche ist es ein Gerät.
+
 ## Mit Code
 1. In den Einstellungen einer MRadmin-Taste die **Server-Adresse** eintragen (die Adresse, unter der du die Weboberfläche im Browser öffnest) und optional einen **Namen** für dieses Stream Deck (z.B. „Schreibtisch“).
 2. **Mit Code verbinden** - alle MRadmin-Tasten zeigen den Code, z.B. `K7Q-4MX`. Er gilt **5 Minuten**.

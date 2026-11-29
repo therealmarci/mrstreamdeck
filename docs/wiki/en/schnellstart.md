@@ -5,7 +5,7 @@
 3. **Connect:** in the settings of the key, at the bottom under **Connection**, enter the **server address** - the address of your server's web interface (e.g. `https://admin.myserver.org`) - and click **Connect with a code**. The key now shows a code like `K7Q-4MX`.
 4. **Confirm:** type `/web link K7Q-4MX` in game and click **[Connect]** - or **Confirm in the browser** and click **Connect** there. Done: the key shows the players online.
 
-The connection is shared by all keys of the plugin - simply drag more keys over. Connect **MRadmin Team** the same way once on its own.
+The connection is shared by all keys of the plugin - simply drag more keys over. **MRadmin Team** takes the connection over by itself.
 
 > [!TIP]
 > Game not open? In the web interface under **Account → Devices → Stream Deck → Make key**, make a key and paste it in the settings of the key under **Connect with a key**. More under [Connecting](verbinden.md).

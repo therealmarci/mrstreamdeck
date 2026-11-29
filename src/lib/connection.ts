@@ -1,11 +1,14 @@
 import streamDeck from "@elgato/streamdeck";
 import { lang } from "./i18n";
+import { readShared, writeShared } from "./shared-connection";
 
 /** What is stored in the global settings of the plugin (shared by all keys, kept by the Stream Deck app). */
 export type GlobalSettings = {
 	url?: string;
 	token?: string;
 	player?: string;
+	/** time of the shared state (see shared-connection.ts) this plugin last wrote or took over */
+	syncedAt?: number;
 };
 
 /**
@@ -89,6 +92,7 @@ class Connection {
 
 	async init(): Promise<void> {
 		this.settings = await streamDeck.settings.getGlobalSettings<GlobalSettings>();
+		this.sync();
 		this.loaded = true;
 		this.status = this.settings.token ? "ok" : "setup";
 		this.changed();
@@ -158,8 +162,43 @@ class Connection {
 		return { status: response.status, data };
 	}
 
-	/** Fetches the state now (also after a press). */
+	/**
+	 * Takes over a newer connection the other plugin wrote (connected or disconnected there), or offers its own when
+	 * there is no shared one yet. @returns whether the connection changed
+	 */
+	private sync(): boolean {
+		const shared = readShared();
+		if (!shared) {
+			if (this.settings.token) {
+				const at = Date.now();
+				writeShared({ url: this.settings.url, token: this.settings.token, player: this.settings.player, at });
+				this.settings = { ...this.settings, syncedAt: at };
+				void streamDeck.settings.setGlobalSettings(this.settings);
+			}
+			return false;
+		}
+		if (shared.at <= (this.settings.syncedAt ?? 0)) {
+			return false;
+		}
+		const changed = shared.token !== this.settings.token || shared.url !== this.settings.url;
+		this.settings = { url: shared.url, token: shared.token, player: shared.player, syncedAt: shared.at };
+		void streamDeck.settings.setGlobalSettings(this.settings);
+		if (changed) {
+			this.stopLink();
+			this.state = null;
+			this.status = this.settings.token ? "ok" : "setup";
+		}
+		return changed;
+	}
+
+	/** Fetches the state now (also after a press) - after taking over a newer shared connection. */
 	async refresh(): Promise<void> {
+		this.sync();
+		await this.refreshOwn();
+	}
+
+	/** Fetches the state with this plugin's own connection. */
+	private async refreshOwn(): Promise<void> {
 		if (!this.settings.token || !this.settings.url) {
 			if (this.status !== "linking") {
 				this.status = "setup";
@@ -213,9 +252,14 @@ class Connection {
 		return url.replace(/\/(me|admin|account|link)(\/.*)?$/, "");
 	}
 
-	private async save(next: GlobalSettings): Promise<void> {
-		this.settings = next;
-		await streamDeck.settings.setGlobalSettings(next);
+	/** Stores the connection - for this plugin and, once it is complete or gone, for the other plugin too. */
+	private async save(next: GlobalSettings, share = true): Promise<void> {
+		const at = Date.now();
+		this.settings = share ? { ...next, syncedAt: at } : { ...next, syncedAt: this.settings.syncedAt };
+		await streamDeck.settings.setGlobalSettings(this.settings);
+		if (share) {
+			writeShared({ url: next.url, token: next.token, player: next.player, at });
+		}
 	}
 
 	/** Checks the address: is there an MRadmin with Stream Decks switched on? @returns the server name or throws */
@@ -252,7 +296,7 @@ class Connection {
 			if (status !== 200) {
 				throw new Error(data?.error ?? "server");
 			}
-			await this.save({ url });
+			await this.save({ url }, false);
 			this.link = { code: data.code, url: data.url, expires: data.expires };
 			this.status = "linking";
 			this.changed();
@@ -317,12 +361,13 @@ class Connection {
 		}
 		try {
 			await this.hello(url);
-			await this.save({ url, token: key.trim() });
-			await this.refresh();
+			await this.save({ url, token: key.trim() }, false);
+			await this.refreshOwn();
 			if (this.status === "ok" && this.state) {
+				// the key works: now the other plugin may use it too
 				await this.save({ url, token: key.trim(), player: this.state.me.name });
 			} else if (this.status === "signed-out") {
-				await this.save({ url });
+				await this.save({ url }, false);
 				this.lastError = "key-wrong";
 				this.status = "setup";
 			}

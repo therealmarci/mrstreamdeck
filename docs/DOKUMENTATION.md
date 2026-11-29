@@ -1,6 +1,6 @@
 # Code-Aufbau
 
-MRstreamdeck sind **zwei** Node.js-Plugins für die Stream-Deck-App (`@elgato/streamdeck` 3, SDK-Version 3, Node 24, Stream Deck 7.1+) aus einem Quellcode: **MRadmin** für Spieler (UUID `at.marcelr.mradmin`) und **MRadmin Team** (UUID `at.marcelr.mradmin.team`). Jedes hat seine eigene Verbindung (globale Einstellungen der Stream-Deck-App gehören zum Plugin). Beide zeigen nur, was MRadmin liefert - alle Rechte prüft der Server.
+MRstreamdeck sind **zwei** Node.js-Plugins für die Stream-Deck-App (`@elgato/streamdeck` 3, SDK-Version 3, Node 24, Stream Deck 7.1+) aus einem Quellcode: **MRadmin** für Spieler (UUID `at.marcelr.mradmin`) und **MRadmin Team** (UUID `at.marcelr.mradmin.team`). Die globalen Einstellungen der Stream-Deck-App gehören je zum Plugin - damit einmal Verbinden für beide reicht, teilen sie sich die Verbindung über `src/lib/shared-connection.ts` (Datei `MRstreamdeck/connection.json` im Benutzerordner: `%APPDATA%`, macOS `~/Library/Application Support`; jede Änderung mit Zeitstempel, der neuere Stand gewinnt, Trennen schreibt einen Stand ohne Schlüssel). Der Manifest-Eintrag `Nodejs.Debug` fehlt mit Absicht: im Entwicklermodus gibt die App ihn als Startargument an Node weiter. Beide zeigen nur, was MRadmin liefert - alle Rechte prüft der Server.
 
 ## Ordner
 | Pfad | Inhalt |

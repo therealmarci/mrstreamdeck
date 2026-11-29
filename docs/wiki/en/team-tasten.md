@@ -1,6 +1,6 @@
 # Keys for the team
 
-The team keys are a **plugin of their own: "MRadmin Team"** (its own file `MRstreamdeck-Team-….streamDeckPlugin` in the same download, see [Quick start](schnellstart.md)). In the Stream Deck app they are listed under **MRadmin Team**. The plugin connects to the server on its own - connect it once like the player plugin, see [Connecting](verbinden.md).
+The team keys are a **plugin of their own: "MRadmin Team"** (its own file `MRstreamdeck-Team-….streamDeckPlugin` in the same download, see [Quick start](schnellstart.md)). In the Stream Deck app they are listed under **MRadmin Team**. It uses the same connection as the player plugin: when one is connected, so is the other (see [Connecting](verbinden.md)).
 
 They show the same as the administration of the web interface - with the same permissions. You also need **`mradmin.deck.team`** and, as in the administration, an **own sign-in** in the web interface (password, passkey or Discord); without them the keys show "No right".
 

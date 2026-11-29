@@ -1,6 +1,6 @@
 # Tasten fürs Team
 
-Die Team-Tasten sind ein **eigenes Plugin: „MRadmin Team“** (eigene Datei `MRstreamdeck-Team-….streamDeckPlugin` beim selben Download, siehe [Schnellstart](schnellstart.md)). In der Stream-Deck-App stehen sie unter **MRadmin Team**. Das Plugin verbindet sich eigenständig mit dem Server - einmal verbinden wie beim Spieler-Plugin, siehe [Verbinden](verbinden.md).
+Die Team-Tasten sind ein **eigenes Plugin: „MRadmin Team“** (eigene Datei `MRstreamdeck-Team-….streamDeckPlugin` beim selben Download, siehe [Schnellstart](schnellstart.md)). In der Stream-Deck-App stehen sie unter **MRadmin Team**. Es nutzt dieselbe Verbindung wie das Spieler-Plugin: Ist eines verbunden, ist es das andere auch (siehe [Verbinden](verbinden.md)).
 
 Sie zeigen dasselbe wie die Verwaltung der Weboberfläche - mit denselben Rechten. Dazu brauchst du **`mradmin.deck.team`** und wie in der Verwaltung eine **eigene Anmeldung** in der Weboberfläche (Passwort, Passkey oder Discord); ohne sie zeigen die Tasten „Kein Recht“.
 
