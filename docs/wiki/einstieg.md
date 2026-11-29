@@ -4,7 +4,7 @@
 
 ## Was kann MRstreamdeck?
 - **Für Spieler:** drei Kacheln - **Server** (wechselt zwischen Spielern online, TPS, nächstem Neustart und deiner Post; Warnungen und Wartungen kommen dazu), **Chunkloader** an/aus und eine **Statistik** nach Wahl. → [Kacheln für Spieler](tasten.md)
-- **Fürs Team:** Leistung mit Kurve, Warnungen, Tickets des Servers, Chunkloader-Warnungen, Duelle zur Prüfung, Wartung, Warteraum, Staff-Chat, Admin-Modus, Neustart und Ankündigungen. → [Tasten fürs Team](team-tasten.md)
+- **Fürs Team** (eigenes Plugin „MRadmin Team“): Leistung mit Kurve, Warnungen, Tickets des Servers, Chunkloader-Warnungen, Duelle zur Prüfung, Wartung, Warteraum, Staff-Chat, Admin-Modus, Neustart und Ankündigungen. → [Tasten fürs Team](team-tasten.md)
 - **Stream Deck +:** alle Spieler-Kacheln auch als Drehregler (drehen blättert), dazu Leistung live und Neustart fürs Team.
 - **Sicher:** Jede Taste zeigt nur, was du auch in der Weboberfläche siehst. Tasten mit Wirkung (Neustart, Admin-Modus, Ankündigung) brauchen einen zweiten Druck.
 

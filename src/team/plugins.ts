@@ -3,7 +3,7 @@ import type { JsonValue } from "@elgato/utils";
 import type { DeckState, DeckTile } from "../lib/connection";
 import { t } from "../lib/i18n";
 import { type Icon, type Tile, tone } from "../lib/render";
-import { MRadminAction } from "./base";
+import { MRadminAction } from "../shared/base";
 
 type Settings = { tile?: string };
 
@@ -73,7 +73,7 @@ abstract class PluginTileAction extends MRadminAction<Settings> {
 }
 
 /** Warnings of the chunk loaders for the team (MRchunks): locked, disabled by lag, conspicuous. */
-@action({ UUID: "at.marcelr.mradmin.chunkwarnings" })
+@action({ UUID: "at.marcelr.mradmin.team.chunkwarnings" })
 export class ChunkWarningsAction extends PluginTileAction {
 	protected kinds = ["chunk-warnings"];
 	protected icon: Icon = "grid";
@@ -81,7 +81,7 @@ export class ChunkWarningsAction extends PluginTileAction {
 }
 
 /** Rounds waiting for a review (MRpvp, team). */
-@action({ UUID: "at.marcelr.mradmin.review" })
+@action({ UUID: "at.marcelr.mradmin.team.review" })
 export class ReviewAction extends PluginTileAction {
 	protected kinds = ["review"];
 	protected icon: Icon = "swords";

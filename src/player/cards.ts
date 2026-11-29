@@ -13,7 +13,7 @@ import { connection, type DeckState, type DeckTile } from "../lib/connection";
 import { compact, countdown, decimal } from "../lib/format";
 import { lang, t } from "../lib/i18n";
 import { type Tile, type Tone, tone } from "../lib/render";
-import { MRadminAction } from "./base";
+import { MRadminAction } from "../shared/base";
 
 /** How long a page stays unless the settings of the card say otherwise. */
 const SLIDE_MILLIS = 5_000;
@@ -31,6 +31,8 @@ type CardSettings = {
 	order?: string[];
 	/** seconds per page */
 	seconds?: string;
+	/** own names per content id (chunk loaders) - shown instead of the real name */
+	aliases?: Record<string, string>;
 };
 
 /**
@@ -54,7 +56,7 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 	private timer: NodeJS.Timeout | null = null;
 
 	/** Every page the card could show right now, in the natural order of its contents. */
-	protected abstract items(state: DeckState): Page[];
+	protected abstract items(state: DeckState, settings: CardSettings): Page[];
 
 	/** The contents to choose from in the settings window, in their natural order. */
 	protected abstract choices(state: DeckState | null): Choice[];
@@ -99,7 +101,7 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 			const i = order.indexOf(id);
 			return i < 0 ? Number.MAX_SAFE_INTEGER : i;
 		};
-		const list = this.items(state)
+		const list = this.items(state, settings)
 			.map((page, natural) => ({ page, natural }))
 			.filter(({ page }) => chosen.has(page.id))
 			.sort((a, b) => rank(a.page.id) - rank(b.page.id) || a.natural - b.natural)
@@ -121,7 +123,7 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 		const dial = action.isDial() ? this.dials.get(action.id) : undefined;
 		if (this.single && dial) {
 			// a dial of a single-content card: turning picks among all contents and stays
-			const all = this.items(state);
+			const all = this.items(state, settings);
 			if (all.length > 0) {
 				const index = ((dial.pick % all.length) + all.length) % all.length;
 				return { page: all[index]!, steps: { index, count: all.length }, ring: this.ring(state, all[index]) };
@@ -202,7 +204,7 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 		const dial = this.dials.get(ev.action.id);
 		let start: number;
 		if (this.single) {
-			const all = this.items(connection.state);
+			const all = this.items(connection.state, ev.payload.settings);
 			const chosen = this.chosen(connection.state, ev.payload.settings)[0];
 			start = dial ? dial.pick : Math.max(0, all.findIndex((p) => p.id === chosen));
 		} else {
@@ -257,7 +259,7 @@ const SERVER_CONTENTS = ["alerts", "maintenance", "players", "tps", "restart", "
  */
 @action({ UUID: "at.marcelr.mradmin.server" })
 export class ServerCard extends CardAction {
-	protected override items(state: DeckState): Page[] {
+	protected override items(state: DeckState, _settings: CardSettings): Page[] {
 		const now = connection.now();
 		const pages: Page[] = [];
 		for (const alert of state.alerts ?? []) {
@@ -358,7 +360,8 @@ const loaders = (state: DeckState | null): DeckTile[] => (state?.tiles ?? []).fi
 
 /**
  * Chunk loader: one of the player's loaders, own or invited to (MRchunks through MRadmin) - a press switches it on or
- * off. Default: the first loader. On a dial, turning picks another loader.
+ * off. Default: the first loader. On a dial, turning picks another loader. The player may give loaders own names
+ * (aliases, in the settings of the key) - only on the Stream Deck, the loader keeps its name in game.
  */
 @action({ UUID: "at.marcelr.mradmin.chunkloader" })
 export class ChunkloaderCard extends CardAction {
@@ -372,12 +375,13 @@ export class ChunkloaderCard extends CardAction {
 		return shown?.tone ?? "off";
 	}
 
-	protected override items(state: DeckState): Page[] {
+	protected override items(state: DeckState, settings: CardSettings): Page[] {
 		const control = this.mayControl(state);
+		const aliases = settings.aliases && typeof settings.aliases === "object" ? settings.aliases : {};
 		return loaders(state).map((tile) => ({
 			id: tile.id,
 			icon: "grid",
-			label: tile.title,
+			label: (typeof aliases[tile.id] === "string" && aliases[tile.id]!.trim()) || tile.title,
 			value: tile.value,
 			sub: tile.pressable && !control ? t("viewOnly") : tile.detail,
 			tone: tone(tile.tone),
@@ -433,7 +437,7 @@ const statName = (key: string) => STATS[key]?.[lang()] ?? key;
 /** Game statistics: one or more of the player's own (default the play time), big numbers rounded. */
 @action({ UUID: "at.marcelr.mradmin.stats" })
 export class StatsCard extends CardAction {
-	protected override items(state: DeckState): Page[] {
+	protected override items(state: DeckState, _settings: CardSettings): Page[] {
 		return (state.stats ?? []).map((stat) => {
 			const { value, unit } = compact(stat.value, lang());
 			return { id: stat.key, icon: "chart", label: statName(stat.key), value, unit: unit || undefined, sub: t("stats.title"),

@@ -4,7 +4,6 @@ import { Resvg } from "@resvg/resvg-js";
 import fs from "node:fs";
 import path from "node:path";
 
-const out = "at.marcelr.mradmin.sdPlugin/imgs";
 const crown = fs.readFileSync("scripts/crown.svg", "utf8");
 
 /** Line symbols - the same as src/lib/render.ts. */
@@ -28,8 +27,15 @@ const ICONS = {
 	"box": "M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"
 };
 
-/** action id -> symbol */
-const ACTIONS = {"server":"server","tickets":"ticket","stats":"chart","chunkloader":"grid","performance":"pulse","alerts":"alert","chunkwarnings":"grid","review":"swords","maintenance":"tool","waitroom":"users","staffchat":"chat","adminmode":"shield","restart":"power","announce":"megaphone","dial-performance":"pulse","dial-restart":"power"};
+/** plugin folder -> action id -> symbol */
+const PLUGINS = {
+	"at.marcelr.mradmin.sdPlugin": { server: "server", chunkloader: "grid", stats: "chart" },
+	"at.marcelr.mradmin.team.sdPlugin": {
+		tickets: "ticket", maintenance: "tool", performance: "pulse", alerts: "alert", chunkwarnings: "grid", review: "swords",
+		waitroom: "users", staffchat: "chat", adminmode: "shield", restart: "power", announce: "megaphone",
+		"dial-performance": "pulse", "dial-restart": "power",
+	},
+};
 
 function png(svg, size, file) {
 	const data = new Resvg(svg, { fitTo: { mode: "width", value: size }, background: "rgba(0,0,0,0)" }).render().asPng();
@@ -37,22 +43,25 @@ function png(svg, size, file) {
 	fs.writeFileSync(file, data);
 }
 
-/** Plugin icon (marketplace and store) and the category in the action list. */
-png(crown, 288, `${out}/plugin/marketplace.png`);
-png(crown, 576, `${out}/plugin/marketplace@2x.png`);
-const white = crown.replace(/fill="#17171c"/, 'fill="none"').replace(/fill="#[0-9a-f]{6}"/gi, 'fill="#ffffff"');
-png(white, 28, `${out}/plugin/category-icon.png`);
-png(white, 56, `${out}/plugin/category-icon@2x.png`);
+for (const [folder, ACTIONS] of Object.entries(PLUGINS)) {
+	const out = `${folder}/imgs`;
+	/** Plugin icon (marketplace and store) and the category in the action list. */
+	png(crown, 288, `${out}/plugin/marketplace.png`);
+	png(crown, 576, `${out}/plugin/marketplace@2x.png`);
+	const white = crown.replace(/fill="#17171c"/, 'fill="none"').replace(/fill="#[0-9a-f]{6}"/gi, 'fill="#ffffff"');
+	png(white, 28, `${out}/plugin/category-icon.png`);
+	png(white, 56, `${out}/plugin/category-icon@2x.png`);
 
-for (const [id, icon] of Object.entries(ACTIONS)) {
-	const line = (color, width) =>
-		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${ICONS[icon]}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-	// The list of actions: white lines on nothing.
-	png(line("#ffffff", 2), 20, `${out}/actions/${id}/icon.png`);
-	png(line("#ffffff", 2), 40, `${out}/actions/${id}/icon@2x.png`);
-	// The key before the plugin draws it: dark with the symbol in the accent colour.
-	const key = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="#14171c"/><g transform="translate(36 36) scale(3)" fill="none" stroke="#3b8bf0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[icon]}"/></g><rect y="134" width="144" height="10" fill="#3b8bf0"/></svg>`;
-	png(key, 72, `${out}/actions/${id}/key.png`);
-	png(key, 144, `${out}/actions/${id}/key@2x.png`);
+	for (const [id, icon] of Object.entries(ACTIONS)) {
+		const line = (color, width) =>
+			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${ICONS[icon]}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+		// The list of actions: white lines on nothing.
+		png(line("#ffffff", 2), 20, `${out}/actions/${id}/icon.png`);
+		png(line("#ffffff", 2), 40, `${out}/actions/${id}/icon@2x.png`);
+		// The key before the plugin draws it: dark with the symbol in the accent colour.
+		const key = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="#14171c"/><g transform="translate(36 36) scale(3)" fill="none" stroke="#3b8bf0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[icon]}"/></g><rect y="134" width="144" height="10" fill="#3b8bf0"/></svg>`;
+		png(key, 72, `${out}/actions/${id}/key.png`);
+		png(key, 144, `${out}/actions/${id}/key@2x.png`);
+	}
+	console.log("Icons written to " + out);
 }
-console.log("Icons written to " + out);

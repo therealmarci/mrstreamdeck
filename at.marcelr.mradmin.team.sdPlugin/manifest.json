@@ -1,0 +1,255 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "MRadmin Team",
+	"Version": "0.1.0.0",
+	"Author": "MRtechnology",
+	"Description": "Your Minecraft server for the team of servers with MRadmin: tickets, performance, warnings, maintenance, waiting room, staff chat, admin mode, restarts and announcements on your keys and dials.",
+	"URL": "https://mrtechnology.marcelr.at/wiki/mrstreamdeck/",
+	"Category": "MRadmin Team",
+	"CategoryIcon": "imgs/plugin/category-icon",
+	"Icon": "imgs/plugin/marketplace",
+	"CodePath": "bin/plugin.js",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "mac",
+			"MinimumVersion": "12"
+		},
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "24",
+		"Debug": "disabled"
+	},
+	"UUID": "at.marcelr.mradmin.team",
+	"Actions": [
+		{
+			"Name": "Tickets",
+			"UUID": "at.marcelr.mradmin.team.tickets",
+			"Icon": "imgs/actions/tickets/icon",
+			"Tooltip": "Open tickets of the server, unread ones in yellow (team).",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/tickets/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Maintenance",
+			"UUID": "at.marcelr.mradmin.team.maintenance",
+			"Icon": "imgs/actions/maintenance/icon",
+			"Tooltip": "The current or next maintenance (team).",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/maintenance/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Performance",
+			"UUID": "at.marcelr.mradmin.team.performance",
+			"Icon": "imgs/actions/performance/icon",
+			"Tooltip": "TPS, tick time or RAM with the last ten minutes (team).",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/performance/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Warnings",
+			"UUID": "at.marcelr.mradmin.team.alerts",
+			"Icon": "imgs/actions/alerts/icon",
+			"Tooltip": "Everything that needs attention right now (team).",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/alerts/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Chunk loader warnings",
+			"UUID": "at.marcelr.mradmin.team.chunkwarnings",
+			"Icon": "imgs/actions/chunkwarnings/icon",
+			"Tooltip": "Locked, lag-disabled and conspicuous chunk loaders (team).",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/chunkwarnings/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Duels to review",
+			"UUID": "at.marcelr.mradmin.team.review",
+			"Icon": "imgs/actions/review/icon",
+			"Tooltip": "Duel rounds waiting for a review (team).",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/review/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Waiting room",
+			"UUID": "at.marcelr.mradmin.team.waitroom",
+			"Icon": "imgs/actions/waitroom/icon",
+			"Tooltip": "State of the waiting room server (team).",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/waitroom/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Staff chat",
+			"UUID": "at.marcelr.mradmin.team.staffchat",
+			"Icon": "imgs/actions/staffchat/icon",
+			"Tooltip": "New messages in the staff chat - press marks them as read (team).",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/staffchat/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Admin mode",
+			"UUID": "at.marcelr.mradmin.team.adminmode",
+			"Icon": "imgs/actions/adminmode/icon",
+			"Tooltip": "Switch the admin mode on or off - press twice (team, in game).",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/adminmode/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Restart",
+			"UUID": "at.marcelr.mradmin.team.restart",
+			"Icon": "imgs/actions/restart/icon",
+			"Tooltip": "Restart the server in 15, 30 or 60 minutes - press twice; while one runs, press twice cancels it (team).",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/restart/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Announcement",
+			"UUID": "at.marcelr.mradmin.team.announce",
+			"Icon": "imgs/actions/announce/icon",
+			"Tooltip": "Send an announcement template - press twice (team).",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/announce/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Performance live (dial)",
+			"UUID": "at.marcelr.mradmin.team.dial-performance",
+			"Icon": "imgs/actions/dial-performance/icon",
+			"Tooltip": "Stream Deck +: wide curve of TPS, tick time or RAM (turn to switch) of the last ten minutes.",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "layouts/dial.json",
+				"TriggerDescription": {
+					"Rotate": "TPS / tick time / RAM",
+					"Push": "Open in the browser",
+					"Touch": "Open in the browser"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/actions/dial-performance/key"
+				}
+			]
+		},
+		{
+			"Name": "Restart (dial)",
+			"UUID": "at.marcelr.mradmin.team.dial-restart",
+			"Icon": "imgs/actions/dial-restart/icon",
+			"Tooltip": "Stream Deck +: turn to choose the countdown, press twice to start; while one runs, press twice to cancel.",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "layouts/dial.json",
+				"TriggerDescription": {
+					"Rotate": "Choose the countdown",
+					"Push": "Start / cancel (twice)",
+					"Touch": "Start / cancel (twice)"
+				}
+			},
+			"States": [
+				{
+					"Image": "imgs/actions/dial-restart/key"
+				}
+			]
+		}
+	]
+}

@@ -4,7 +4,7 @@
 
 ## What can MRstreamdeck do?
 - **For players:** three cards - **Server** (changes between players online, TPS, the next restart and your inbox; warnings and maintenance come in too), **chunk loader** on/off and a **statistic** of your choice. → [Cards for players](tasten.md)
-- **For the team:** performance with a curve, warnings, tickets of the server, chunk loader warnings, duels to review, maintenance, waiting room, staff chat, admin mode, restart and announcements. → [Keys for the team](team-tasten.md)
+- **For the team** (a plugin of its own, "MRadmin Team"): performance with a curve, warnings, tickets of the server, chunk loader warnings, duels to review, maintenance, waiting room, staff chat, admin mode, restart and announcements. → [Keys for the team](team-tasten.md)
 - **Stream Deck +:** every player card also as a dial (turning goes through it), plus performance live and restart for the team.
 - **Safe:** every key only shows what you see in the web interface as well. Keys with an effect (restart, admin mode, announcement) need a second press.
 

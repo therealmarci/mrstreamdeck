@@ -6,7 +6,7 @@
  * long texts wrap into two lines.
  * The same card is drawn for a key (144 x 144) and, laid out side by side, for the touch strip of a dial (200 x 100).
  */
-import { COLORS, escape, FONT, ICONS, type Icon, measure as rough, svgUrl, type Tone } from "./render";
+import { COLORS, escape, FONT, ICONS, type Icon, svgUrl, type Tone } from "./render";
 
 export type Card = {
 	icon: Icon;
@@ -28,9 +28,28 @@ const SOFT = "#c4cbd6";
 /** The label under the value - brighter than the grey of small texts, which is hard to read on the device. */
 const LABEL = "#d3d9e2";
 
-/** Width of a text at weight 500-600: the rough measure of the keys is made for extra bold and runs about 15 % wide. */
-function measure(text: string, size: number, bold = false): number {
-	return rough(text, size, bold) * 0.86;
+/**
+ * Advance widths of Segoe UI (the font of the Stream Deck app on Windows; macOS falls back to a similar sans) in em -
+ * close enough to keep texts inside the frame. Unknown characters count as a wide letter.
+ */
+const WIDTHS: Record<string, number> = {
+	a: 0.53, b: 0.58, c: 0.46, d: 0.58, e: 0.53, f: 0.32, g: 0.58, h: 0.56, i: 0.24, j: 0.24, k: 0.49, l: 0.24, m: 0.85,
+	n: 0.56, o: 0.59, p: 0.58, q: 0.58, r: 0.35, s: 0.43, t: 0.33, u: 0.56, v: 0.48, w: 0.73, x: 0.47, y: 0.48, z: 0.44,
+	A: 0.64, B: 0.58, C: 0.63, D: 0.72, E: 0.51, F: 0.49, G: 0.7, H: 0.73, I: 0.28, J: 0.36, K: 0.58, L: 0.47, M: 0.91,
+	N: 0.75, O: 0.76, P: 0.56, Q: 0.76, R: 0.6, S: 0.53, T: 0.52, U: 0.7, V: 0.62, W: 0.93, X: 0.59, Y: 0.56, Z: 0.56,
+	"ä": 0.53, "ö": 0.59, "ü": 0.56, "Ä": 0.64, "Ö": 0.76, "Ü": 0.7, "ß": 0.57,
+	" ": 0.27, ".": 0.27, ",": 0.27, ":": 0.27, ";": 0.27, "!": 0.3, "?": 0.45, "'": 0.22, '"': 0.38, "-": 0.39,
+	"–": 0.5, "·": 0.27, "/": 0.38, "(": 0.3, ")": 0.3, "×": 0.6, "%": 0.83, "+": 0.68, "#": 0.6, "&": 0.76, "…": 0.8,
+	"_": 0.48,
+};
+
+/** Width of a text in pixels at weight 500-600 (a little wider than regular). */
+function measure(text: string, size: number, _bold = false): number {
+	let em = 0;
+	for (const c of text) {
+		em += WIDTHS[c] ?? (c >= "0" && c <= "9" ? 0.53 : 0.62);
+	}
+	return em * size * 1.04;
 }
 
 /** Value and unit: an explicit unit, or a trailing time unit split off ("12 min" -> "12" + "min"). */

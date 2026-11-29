@@ -1,6 +1,7 @@
 // Test without a Stream Deck: plays the Stream Deck app (WebSocket), starts the built plugin, puts keys on a pretend
 // device and saves what the plugin draws as one picture.
-//   node scripts/fake-deck.mjs <server-url> <key> <out.png> [actions...] [--press <action>]...
+//   node scripts/fake-deck.mjs <server-url> <key> <out.png> [--team] [actions...] [--press <action>]...
+// --team starts the team plugin (MRadmin Team) instead of the player plugin.
 // Only for development - the key is the one of a test device.
 import { Resvg } from "@resvg/resvg-js";
 import { spawn } from "node:child_process";
@@ -10,8 +11,10 @@ import { WebSocketServer } from "ws";
 const [url, token, out, ...rest] = process.argv.slice(2);
 const presses = [];
 const actions = [];
+let team = false;
 for (let i = 0; i < rest.length; i++) {
-	if (rest[i] === "--press") presses.push(rest[++i]);
+	if (rest[i] === "--team") team = true;
+	else if (rest[i] === "--press") presses.push(rest[++i]);
 	else actions.push(rest[i]);
 }
 // "stats@dial" puts a card on a dial instead of a key, "stats={...}" gives it settings.
@@ -20,6 +23,7 @@ const settingsOf = (a) => {
 	const [name, place] = head.split("@");
 	return { name, dial: place === "dial" || name.startsWith("dial"), settings: json ? JSON.parse(json) : {} };
 };
+const prefix = team ? "at.marcelr.mradmin.team" : "at.marcelr.mradmin";
 const port = 28_000 + Math.floor(Math.random() * 1000);
 const server = new WebSocketServer({ port });
 const images = new Map();
@@ -34,7 +38,7 @@ server.on("connection", (socket) => {
 			actions.forEach((a, i) => {
 				const { name, settings, dial } = settingsOf(a);
 				const controller = dial ? "Encoder" : "Keypad";
-				send({ event: "willAppear", action: `at.marcelr.mradmin.${name}`, context: `ctx${i}`, device: "dev1",
+				send({ event: "willAppear", action: `${prefix}.${name}`, context: `ctx${i}`, device: "dev1",
 					payload: { settings, coordinates: { column: i % 5, row: Math.floor(i / 5) }, controller, isInMultiAction: false } });
 			});
 		} else if (m.event === "getGlobalSettings") {
@@ -51,7 +55,7 @@ server.on("connection", (socket) => {
 	setTimeout(() => {
 		for (const p of presses) {
 			const index = actions.findIndex((a) => settingsOf(a).name === p);
-			send({ event: "keyDown", action: `at.marcelr.mradmin.${p}`, context: `ctx${index}`, device: "dev1",
+			send({ event: "keyDown", action: `${prefix}.${p}`, context: `ctx${index}`, device: "dev1",
 				payload: { settings: settingsOf(actions[index]).settings, coordinates: { column: 0, row: 0 }, isInMultiAction: false } });
 		}
 	}, 4000);
@@ -59,13 +63,13 @@ server.on("connection", (socket) => {
 
 const info = {
 	application: { font: "Segoe UI", language: "de", platform: "windows", platformVersion: "10", version: "7.1.0.0" },
-	plugin: { uuid: "at.marcelr.mradmin", version: "0.1.0.0" },
+	plugin: { uuid: prefix, version: "0.1.0.0" },
 	devicePixelRatio: 2,
 	colors: {},
 	devices: [{ id: "dev1", name: "Test", size: { columns: 5, rows: 3 }, type: 0 }],
 };
-const child = spawn(process.execPath, ["bin/plugin.js", "-port", String(port), "-pluginUUID", "at.marcelr.mradmin",
-	"-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: "at.marcelr.mradmin.sdPlugin", stdio: "inherit" });
+const child = spawn(process.execPath, ["bin/plugin.js", "-port", String(port), "-pluginUUID", prefix,
+	"-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: team ? "at.marcelr.mradmin.team.sdPlugin" : "at.marcelr.mradmin.sdPlugin", stdio: "inherit" });
 
 setTimeout(() => {
 	child.kill();

@@ -14,11 +14,11 @@
 
 ## Was kann MRstreamdeck?
 - **Für Spieler:** Server (Spieler online, TPS, nächster Neustart, Post, Warnungen, Wartung im Wechsel), Chunkloader an/aus, Statistik
-- **Fürs Team:** Leistung mit Kurve, Warnungen, Chunkloader-Warnungen, Duelle zur Prüfung, Wartung, Warteraum, Staff-Chat, Admin-Modus, Neustart, Ankündigung
+- **Fürs Team** (eigenes Plugin „MRadmin Team“): Leistung mit Kurve, Warnungen, Chunkloader-Warnungen, Duelle zur Prüfung, Wartung, Warteraum, Staff-Chat, Admin-Modus, Neustart, Ankündigung
 - **Stream Deck +:** jede Spieler-Kachel auch als Drehregler, fürs Team Leistung live und Neustart
 
 ## Schnellstart
-1. Plugin installieren (Doppelklick auf die `.streamDeckPlugin`-Datei).
+1. Plugin installieren (Doppelklick auf die `.streamDeckPlugin`-Datei; fürs Team zusätzlich die Datei mit `Team`).
 2. Eine MRadmin-Taste aufs Stream Deck ziehen, Server-Adresse eintragen, **Mit Code verbinden**.
 3. Den Code im Spiel mit `/web link <Code>` bestätigen - fertig.
 
@@ -33,4 +33,4 @@
 [MRtechnology Lizenz 1.0](LICENSE)
 
 ## Für Entwickler
-`npm install`, `npm run build` (Plugin nach `at.marcelr.mradmin.sdPlugin/bin`), `npm run icons` (Symbole), `npm run validate`, `npm run pack` (`.streamDeckPlugin` nach `dist/`). Die Daten kommen von MRadmin (`/api/deck/...`, siehe `mradmin/src/main/java/at/marcelr/mradmin/web/deck/DeckRoutes.java`); Plugins liefern eigene Tasten über die Modul-API (`deckTiles`, ab API 17).
+`npm install`, `npm run build` (beide Plugins nach `at.marcelr.mradmin.sdPlugin/bin` und `at.marcelr.mradmin.team.sdPlugin/bin`), `npm run icons` (Symbole), `npm run validate`, `npm run pack` (beide `.streamDeckPlugin` nach `dist/`). Die Daten kommen von MRadmin (`/api/deck/...`, siehe `mradmin/src/main/java/at/marcelr/mradmin/web/deck/DeckRoutes.java`); Plugins liefern eigene Tasten über die Modul-API (`deckTiles`, ab API 17).

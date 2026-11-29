@@ -16,6 +16,16 @@
 			<p class="note" id="contentsHint"></p>
 		</div>
 
+		<div class="block" id="aliasBlock" hidden>
+			<h2 data-t="aliasTitle"></h2>
+			<div class="panel">
+				<div class="line">
+					<input id="alias" type="text" maxlength="40" spellcheck="false" />
+				</div>
+			</div>
+			<p class="note" data-t="aliasHint"></p>
+		</div>
+
 		<div class="block" id="displayBlock">
 			<h2 data-t="displayTitle"></h2>
 			<div class="panel">
@@ -35,7 +45,7 @@
 	</section>
 
 	<!-- Settings of the team keys - only the block of the action is shown. -->
-	<section class="key" data-action="at.marcelr.mradmin.performance" hidden>
+	<section class="key" data-action="at.marcelr.mradmin.team.performance" hidden>
 		<h2 data-t="settingsTitle"></h2>
 		<div class="item">
 			<label class="label" for="metric" data-t="metric"></label>
@@ -49,7 +59,7 @@
 		</div>
 	</section>
 
-	<section class="key" data-action="at.marcelr.mradmin.restart" hidden>
+	<section class="key" data-action="at.marcelr.mradmin.team.restart" hidden>
 		<h2 data-t="settingsTitle"></h2>
 		<div class="item">
 			<label class="label" for="minutes" data-t="minutes"></label>
@@ -58,7 +68,7 @@
 		<p class="hint" data-t="restartHint"></p>
 	</section>
 
-	<section class="key" data-action="at.marcelr.mradmin.announce" hidden>
+	<section class="key" data-action="at.marcelr.mradmin.team.announce" hidden>
 		<h2 data-t="settingsTitle"></h2>
 		<div class="item">
 			<label class="label" for="preset" data-t="preset"></label>
@@ -67,7 +77,7 @@
 		<p class="hint" data-t="announceHint"></p>
 	</section>
 
-	<section class="key" data-action="at.marcelr.mradmin.chunkwarnings at.marcelr.mradmin.review" hidden>
+	<section class="key" data-action="at.marcelr.mradmin.team.chunkwarnings at.marcelr.mradmin.team.review" hidden>
 		<h2 data-t="settingsTitle"></h2>
 		<div class="item">
 			<label class="label" for="tile" data-t="tile"></label>

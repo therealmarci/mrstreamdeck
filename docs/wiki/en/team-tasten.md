@@ -1,6 +1,8 @@
 # Keys for the team
 
-Team keys show the same as the administration of the web interface - with the same permissions. You also need **`mradmin.deck.team`** and, as in the administration, an **own sign-in** in the web interface (password, passkey or Discord); without them the keys show "No right". In the key list of the Stream Deck app they are at the bottom with **Team:** in front.
+The team keys are a **plugin of their own: "MRadmin Team"** (its own file `MRstreamdeck-Team-….streamDeckPlugin` in the same download, see [Quick start](schnellstart.md)). In the Stream Deck app they are listed under **MRadmin Team**. The plugin connects to the server on its own - connect it once like the player plugin, see [Connecting](verbinden.md).
+
+They show the same as the administration of the web interface - with the same permissions. You also need **`mradmin.deck.team`** and, as in the administration, an **own sign-in** in the web interface (password, passkey or Discord); without them the keys show "No right".
 
 > [!WARNING]
 > Keys with an effect (restart, admin mode, announcement) only work if the Stream Deck **may switch things** - see [Connecting](verbinden.md#view-only-or-also-switch). Every such action ends up in the log, in the Discord admin log and in the team's inbox.
@@ -9,10 +11,10 @@ Team keys show the same as the administration of the web interface - with the sa
 |---|---|---|---|
 | **Performance** | TPS, tick time or RAM (adjustable) with the curve of the last 10 minutes | performance page | `mradmin.status.health` |
 | **Warnings** | number of warnings of the dashboard, the most urgent below | overview | per warning as on the dashboard |
-| **Team: Tickets** | open tickets, yellow with unread ones | tickets | `mradmin.tickets.view` |
+| **Tickets** | open tickets, yellow with unread ones | tickets | `mradmin.tickets.view` |
 | **Chunk loader warnings** | locked, lag-disabled and conspicuous chunk loaders | chunk loader page | `mrchunks.admin.gui` |
 | **Duels to review** | rounds waiting for a review | review | `mrpvp.admin.review` |
-| **Team: Maintenance** | running (until when) or coming (in how long) | maintenance | `mradmin.maintenance.view` |
+| **Maintenance** | running (until when) or coming (in how long) | maintenance | `mradmin.maintenance.view` |
 | **Waiting room** | online, restarting or gone; how many are waiting | waiting room | `mradmin.status` |
 | **Staff chat** | new messages, the newest below | **mark as read** | `mradmin.staffchat` |
 | **Admin mode** | on or off (only while you are online) | **twice: switch** | `mradmin.mode` |
@@ -33,5 +35,5 @@ Only own templates without values to fill in (made under **Content → Announcem
 ## Stream Deck +
 | Dial | Display | Turn | Press / tap |
 |---|---|---|---|
-| **Team: Performance live** | wide curve of the last 10 minutes with the current value | switches TPS, tick time, RAM | opens the performance page |
-| **Team: Restart** | chosen countdown time; while one runs, the time left as a bar | chooses 15, 30 or 60 minutes | **twice: start or cancel** |
+| **Performance live** | wide curve of the last 10 minutes with the current value | switches TPS, tick time, RAM | opens the performance page |
+| **Restart** | chosen countdown time; while one runs, the time left as a bar | chooses 15, 30 or 60 minutes | **twice: start or cancel** |

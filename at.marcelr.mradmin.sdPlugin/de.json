@@ -1,14 +1,10 @@
 {
 	"Name": "MRadmin",
-	"Description": "Dein Minecraft-Server auf deinen Tasten und Drehreglern: Spieler, TPS, Neustarts, deine Chunkloader und Statistiken - und fürs Team von Servern mit MRadmin die Werkzeuge der Verwaltung.",
 	"Category": "MRadmin",
+	"Description": "Dein Minecraft-Server auf deinen Tasten und Drehreglern: Spieler, TPS, Neustarts, Warnungen, deine Chunkloader und Statistiken - für Spieler von Servern mit MRadmin.",
 	"at.marcelr.mradmin.server": {
 		"Name": "Server",
 		"Tooltip": "Wechselt zwischen Spielern online, TPS, nächstem Neustart und deinen ungelesenen Benachrichtigungen - Warnungen und Wartungen kommen als eigene Seite dazu."
-	},
-	"at.marcelr.mradmin.tickets": {
-		"Name": "Team: Tickets",
-		"Tooltip": "Offene Tickets des Servers, ungelesene gelb (Team)."
 	},
 	"at.marcelr.mradmin.stats": {
 		"Name": "Statistik",
@@ -17,54 +13,5 @@
 	"at.marcelr.mradmin.chunkloader": {
 		"Name": "Chunkloader",
 		"Tooltip": "Einer deiner Chunkloader (eigener oder eingeladen) - Drücken schaltet ihn an oder aus."
-	},
-	"at.marcelr.mradmin.performance": {
-		"Name": "Team: Leistung",
-		"Tooltip": "TPS, Tick-Zeit oder RAM mit den letzten zehn Minuten (Team)."
-	},
-	"at.marcelr.mradmin.alerts": {
-		"Name": "Team: Warnungen",
-		"Tooltip": "Alles, was gerade Aufmerksamkeit braucht (Team)."
-	},
-	"at.marcelr.mradmin.chunkwarnings": {
-		"Name": "Team: Chunkloader-Warnungen",
-		"Tooltip": "Gesperrte, durch Lags abgeschaltete und auffällige Chunkloader (Team)."
-	},
-	"at.marcelr.mradmin.review": {
-		"Name": "Team: Duelle zur Prüfung",
-		"Tooltip": "Duell-Runden, die auf eine Prüfung warten (Team)."
-	},
-	"at.marcelr.mradmin.maintenance": {
-		"Name": "Team: Wartung",
-		"Tooltip": "Die laufende oder nächste Wartung (Team)."
-	},
-	"at.marcelr.mradmin.waitroom": {
-		"Name": "Team: Warteraum",
-		"Tooltip": "Zustand des Warteraum-Servers (Team)."
-	},
-	"at.marcelr.mradmin.staffchat": {
-		"Name": "Team: Staff-Chat",
-		"Tooltip": "Neue Nachrichten im Staff-Chat - Drücken markiert sie als gelesen (Team)."
-	},
-	"at.marcelr.mradmin.adminmode": {
-		"Name": "Team: Admin-Modus",
-		"Tooltip": "Admin-Modus an- oder ausschalten - zweimal drücken (Team, im Spiel)."
-	},
-	"at.marcelr.mradmin.restart": {
-		"Name": "Team: Neustart",
-		"Tooltip": "Server in 15, 30 oder 60 Minuten neu starten - zweimal drücken; läuft einer, bricht zweimal Drücken ihn ab (Team)."
-	},
-	"at.marcelr.mradmin.announce": {
-		"Name": "Team: Ankündigung",
-		"Tooltip": "Ankündigungsvorlage senden - zweimal drücken (Team)."
-	},
-	"at.marcelr.mradmin.dial-performance": {
-		"Name": "Team: Leistung live (Drehregler)",
-		"Tooltip": "Stream Deck +: breite Kurve von TPS, Tick-Zeit oder RAM (drehen wechselt) der letzten zehn Minuten."
-	},
-	"at.marcelr.mradmin.dial-restart": {
-		"Name": "Team: Neustart (Drehregler)",
-		"Tooltip": "Stream Deck +: drehen wählt den Countdown, zweimal drücken startet; läuft einer, bricht zweimal Drücken ihn ab."
-	},
-	"Localization": {}
+	}
 }

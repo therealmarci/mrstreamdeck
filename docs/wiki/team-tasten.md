@@ -1,6 +1,8 @@
 # Tasten fürs Team
 
-Team-Tasten zeigen dasselbe wie die Verwaltung der Weboberfläche - mit denselben Rechten. Dazu brauchst du **`mradmin.deck.team`** und wie in der Verwaltung eine **eigene Anmeldung** in der Weboberfläche (Passwort, Passkey oder Discord); ohne sie zeigen die Tasten „Kein Recht“. In der Tastenliste der Stream-Deck-App stehen sie unten mit **Team:** davor.
+Die Team-Tasten sind ein **eigenes Plugin: „MRadmin Team“** (eigene Datei `MRstreamdeck-Team-….streamDeckPlugin` beim selben Download, siehe [Schnellstart](schnellstart.md)). In der Stream-Deck-App stehen sie unter **MRadmin Team**. Das Plugin verbindet sich eigenständig mit dem Server - einmal verbinden wie beim Spieler-Plugin, siehe [Verbinden](verbinden.md).
+
+Sie zeigen dasselbe wie die Verwaltung der Weboberfläche - mit denselben Rechten. Dazu brauchst du **`mradmin.deck.team`** und wie in der Verwaltung eine **eigene Anmeldung** in der Weboberfläche (Passwort, Passkey oder Discord); ohne sie zeigen die Tasten „Kein Recht“.
 
 > [!WARNING]
 > Tasten mit Wirkung (Neustart, Admin-Modus, Ankündigung) gehen nur, wenn das Stream Deck **schalten darf** - siehe [Verbinden](verbinden.md#nur-anzeigen-oder-auch-schalten). Jede solche Aktion landet im Protokoll, im Discord-Admin-Log und im Posteingang des Teams.
@@ -9,10 +11,10 @@ Team-Tasten zeigen dasselbe wie die Verwaltung der Weboberfläche - mit denselbe
 |---|---|---|---|
 | **Leistung** | TPS, Tick-Zeit oder RAM (einstellbar) mit Kurve der letzten 10 Minuten | Leistungs-Seite | `mradmin.status.health` |
 | **Warnungen** | Anzahl der Warnungen des Dashboards, die dringendste darunter | Übersicht | je Warnung wie im Dashboard |
-| **Team: Tickets** | offene Tickets, gelb bei ungelesenen | Tickets | `mradmin.tickets.view` |
+| **Tickets** | offene Tickets, gelb bei ungelesenen | Tickets | `mradmin.tickets.view` |
 | **Chunkloader-Warnungen** | gesperrte, durch Lags abgeschaltete und auffällige Chunkloader | Chunkloader-Seite | `mrchunks.admin.gui` |
 | **Duelle zur Prüfung** | Runden, die auf eine Prüfung warten | Prüfen | `mrpvp.admin.review` |
-| **Team: Wartung** | läuft (bis wann) oder kommt (in wie lange) | Wartung | `mradmin.maintenance.view` |
+| **Wartung** | läuft (bis wann) oder kommt (in wie lange) | Wartung | `mradmin.maintenance.view` |
 | **Warteraum** | online, startet neu oder weg; wie viele warten | Warteraum | `mradmin.status` |
 | **Staff-Chat** | neue Nachrichten, die neueste darunter | **als gelesen markieren** | `mradmin.staffchat` |
 | **Admin-Modus** | an oder aus (nur wenn du online bist) | **zweimal: umschalten** | `mradmin.mode` |
@@ -33,5 +35,5 @@ Nur eigene Vorlagen ohne einzusetzende Werte (angelegt unter **Inhalte → Ankü
 ## Stream Deck +
 | Drehregler | Display | Drehen | Drücken / Tippen |
 |---|---|---|---|
-| **Team: Leistung live** | breite Kurve der letzten 10 Minuten mit aktuellem Wert | wechselt TPS, Tick-Zeit, RAM | öffnet die Leistungs-Seite |
-| **Team: Neustart** | gewählte Countdown-Zeit; läuft einer, die Restzeit als Balken | wählt 15, 30 oder 60 Minuten | **zweimal: starten bzw. abbrechen** |
+| **Leistung live** | breite Kurve der letzten 10 Minuten mit aktuellem Wert | wechselt TPS, Tick-Zeit, RAM | öffnet die Leistungs-Seite |
+| **Neustart** | gewählte Countdown-Zeit; läuft einer, die Restzeit als Balken | wählt 15, 30 oder 60 Minuten | **zweimal: starten bzw. abbrechen** |

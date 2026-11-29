@@ -151,7 +151,7 @@ abstract class MRadminDial<S extends JsonObject = JsonObject> extends SingletonA
 const METRICS = ["tps", "mspt", "ram"] as const;
 
 /** Performance live (team): a wide curve of the last ten minutes - turning switches TPS, tick time and RAM. */
-@action({ UUID: "at.marcelr.mradmin.dial-performance" })
+@action({ UUID: "at.marcelr.mradmin.team.dial-performance" })
 export class PerformanceDial extends MRadminDial {
 	protected override places(): number {
 		return METRICS.length;
@@ -190,7 +190,7 @@ export class PerformanceDial extends MRadminDial {
  * Restart (team): turning chooses the countdown (the server's normal restart times), pressing twice starts it; while
  * one runs, the strip shows the time left as a bar and pressing twice cancels it.
  */
-@action({ UUID: "at.marcelr.mradmin.dial-restart" })
+@action({ UUID: "at.marcelr.mradmin.team.dial-restart" })
 export class RestartDial extends MRadminDial {
 	/** Start of the countdown as seen here (for the bar). */
 	private started = 0;

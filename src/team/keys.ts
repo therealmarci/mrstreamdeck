@@ -4,13 +4,13 @@ import { connection, type DeckState } from "../lib/connection";
 import { countdown, decimal } from "../lib/format";
 import { lang, t, type TextKey } from "../lib/i18n";
 import type { Tile, Tone } from "../lib/render";
-import { MRadminAction } from "./base";
+import { MRadminAction } from "../shared/base";
 
 const clock = (millis: number) =>
 	new Date(millis).toLocaleTimeString(lang() === "de" ? "de-AT" : "en-GB", { hour: "2-digit", minute: "2-digit" });
 
 /** Performance: TPS (or tick time, RAM) with the curve of the last ten minutes. */
-@action({ UUID: "at.marcelr.mradmin.performance" })
+@action({ UUID: "at.marcelr.mradmin.team.performance" })
 export class PerformanceAction extends MRadminAction<{ metric?: "tps" | "mspt" | "ram" }> {
 	protected override view(state: DeckState, settings: { metric?: string }): Tile | null {
 		const server = state.team?.server;
@@ -40,7 +40,7 @@ export class PerformanceAction extends MRadminAction<{ metric?: "tps" | "mspt" |
 }
 
 /** Warnings of the dashboard (server, tickets, plugins, maintenance ...): how many, the most urgent one below. */
-@action({ UUID: "at.marcelr.mradmin.alerts" })
+@action({ UUID: "at.marcelr.mradmin.team.alerts" })
 export class AlertsAction extends MRadminAction {
 	protected override view(state: DeckState): Tile | null {
 		const alerts = state.team?.alerts;
@@ -60,7 +60,7 @@ export class AlertsAction extends MRadminAction {
 }
 
 /** Maintenance: running (until when), coming (in how long) or none. */
-@action({ UUID: "at.marcelr.mradmin.maintenance" })
+@action({ UUID: "at.marcelr.mradmin.team.maintenance" })
 export class MaintenanceAction extends MRadminAction {
 	protected override view(state: DeckState): Tile | null {
 		if (!state.team) {
@@ -84,7 +84,7 @@ export class MaintenanceAction extends MRadminAction {
 }
 
 /** The waiting room server: online, restarting or gone, how many are waiting. */
-@action({ UUID: "at.marcelr.mradmin.waitroom" })
+@action({ UUID: "at.marcelr.mradmin.team.waitroom" })
 export class WaitroomAction extends MRadminAction {
 	protected override view(state: DeckState): Tile | null {
 		if (!state.team) {
@@ -105,7 +105,7 @@ export class WaitroomAction extends MRadminAction {
 }
 
 /** Staff chat: messages since the last press, the newest below. Press = marked as read. */
-@action({ UUID: "at.marcelr.mradmin.staffchat" })
+@action({ UUID: "at.marcelr.mradmin.team.staffchat" })
 export class StaffChatAction extends MRadminAction {
 	protected override view(state: DeckState): Tile | null {
 		const chat = state.team?.staffChat;
@@ -123,7 +123,7 @@ export class StaffChatAction extends MRadminAction {
 }
 
 /** Admin mode on/off (only while online in game) - press twice. */
-@action({ UUID: "at.marcelr.mradmin.adminmode" })
+@action({ UUID: "at.marcelr.mradmin.team.adminmode" })
 export class AdminModeAction extends MRadminAction {
 	protected override view(state: DeckState): Tile | null {
 		const mode = state.team?.adminMode;
@@ -152,7 +152,7 @@ export class AdminModeAction extends MRadminAction {
 type RestartSettings = { minutes?: string };
 
 /** Restart with the countdown chosen in the settings (15/30/60 min) - press twice; while one runs, press twice cancels it. */
-@action({ UUID: "at.marcelr.mradmin.restart" })
+@action({ UUID: "at.marcelr.mradmin.team.restart" })
 export class RestartAction extends MRadminAction<RestartSettings> {
 	private minutes(state: DeckState, settings: RestartSettings): number {
 		const delays = (state.team?.restartControl?.delays ?? []).map((d) => d / 60_000).filter((m) => m > 0);
@@ -199,7 +199,7 @@ export class RestartAction extends MRadminAction<RestartSettings> {
 }
 
 /** Sends an announcement template of the server (one without values to fill in) - press twice. */
-@action({ UUID: "at.marcelr.mradmin.announce" })
+@action({ UUID: "at.marcelr.mradmin.team.announce" })
 export class AnnounceAction extends MRadminAction<{ preset?: string }> {
 	protected override view(state: DeckState, settings: { preset?: string }): Tile | null {
 		const list = state.team?.announce;

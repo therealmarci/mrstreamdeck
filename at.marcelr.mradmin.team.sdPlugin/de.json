@@ -1,0 +1,57 @@
+{
+	"Name": "MRadmin Team",
+	"Category": "MRadmin Team",
+	"Description": "Dein Minecraft-Server fürs Team von Servern mit MRadmin: Tickets, Leistung, Warnungen, Wartung, Warteraum, Staff-Chat, Admin-Modus, Neustarts und Ankündigungen auf Tasten und Drehreglern.",
+	"at.marcelr.mradmin.team.tickets": {
+		"Name": "Tickets",
+		"Tooltip": "Offene Tickets des Servers, ungelesene gelb (Team)."
+	},
+	"at.marcelr.mradmin.team.performance": {
+		"Name": "Leistung",
+		"Tooltip": "TPS, Tick-Zeit oder RAM mit den letzten zehn Minuten (Team)."
+	},
+	"at.marcelr.mradmin.team.alerts": {
+		"Name": "Warnungen",
+		"Tooltip": "Alles, was gerade Aufmerksamkeit braucht (Team)."
+	},
+	"at.marcelr.mradmin.team.chunkwarnings": {
+		"Name": "Chunkloader-Warnungen",
+		"Tooltip": "Gesperrte, durch Lags abgeschaltete und auffällige Chunkloader (Team)."
+	},
+	"at.marcelr.mradmin.team.review": {
+		"Name": "Duelle zur Prüfung",
+		"Tooltip": "Duell-Runden, die auf eine Prüfung warten (Team)."
+	},
+	"at.marcelr.mradmin.team.maintenance": {
+		"Name": "Wartung",
+		"Tooltip": "Die laufende oder nächste Wartung (Team)."
+	},
+	"at.marcelr.mradmin.team.waitroom": {
+		"Name": "Warteraum",
+		"Tooltip": "Zustand des Warteraum-Servers (Team)."
+	},
+	"at.marcelr.mradmin.team.staffchat": {
+		"Name": "Staff-Chat",
+		"Tooltip": "Neue Nachrichten im Staff-Chat - Drücken markiert sie als gelesen (Team)."
+	},
+	"at.marcelr.mradmin.team.adminmode": {
+		"Name": "Admin-Modus",
+		"Tooltip": "Admin-Modus an- oder ausschalten - zweimal drücken (Team, im Spiel)."
+	},
+	"at.marcelr.mradmin.team.restart": {
+		"Name": "Neustart",
+		"Tooltip": "Server in 15, 30 oder 60 Minuten neu starten - zweimal drücken; läuft einer, bricht zweimal Drücken ihn ab (Team)."
+	},
+	"at.marcelr.mradmin.team.announce": {
+		"Name": "Ankündigung",
+		"Tooltip": "Ankündigungsvorlage senden - zweimal drücken (Team)."
+	},
+	"at.marcelr.mradmin.team.dial-performance": {
+		"Name": "Leistung live (Drehregler)",
+		"Tooltip": "Stream Deck +: breite Kurve von TPS, Tick-Zeit oder RAM (drehen wechselt) der letzten zehn Minuten."
+	},
+	"at.marcelr.mradmin.team.dial-restart": {
+		"Name": "Neustart (Drehregler)",
+		"Tooltip": "Stream Deck +: drehen wählt den Countdown, zweimal drücken startet; läuft einer, bricht zweimal Drücken ihn ab."
+	}
+}

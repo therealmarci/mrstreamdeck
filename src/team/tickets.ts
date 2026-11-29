@@ -2,10 +2,10 @@ import { action } from "@elgato/streamdeck";
 import type { DeckState } from "../lib/connection";
 import { t } from "../lib/i18n";
 import type { Tile } from "../lib/render";
-import { MRadminAction } from "./base";
+import { MRadminAction } from "../shared/base";
 
 /** Tickets (team): the open tickets of the server, unread ones in yellow. */
-@action({ UUID: "at.marcelr.mradmin.tickets" })
+@action({ UUID: "at.marcelr.mradmin.team.tickets" })
 export class TicketsAction extends MRadminAction {
 	protected override view(state: DeckState): Tile | null {
 		const tickets = state.team?.tickets;

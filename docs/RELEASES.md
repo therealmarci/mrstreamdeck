@@ -12,7 +12,7 @@ Versionsnummern legt der User fest.
 1. **Beta:** `dev` nach `beta` mergen; `version=BET-…` in `version.properties`, im CHANGELOG `## [Unveröffentlicht]` → `## [BET-…] - <datum>` (Unveröffentlicht bleibt leer stehen), Commit „Pre-Release BET-…“, Tag `BET-…` auf `beta`, pushen.
 2. **Stable:** `beta` (bzw. `dev`) mit `git merge --no-ff` nach `main`; `version=STA-…` (nächster Build), im CHANGELOG alle Beta-Abschnitte seit der letzten Stable zu `## [STA-…] - <datum>` zusammenfassen, Commit „Release STA-…“, Tag auf `main`, `main` und Tag pushen.
 3. `beta` und `dev` per Fast-Forward nachziehen und pushen.
-4. Workflow „Release“ abwarten (`gh run watch`) und prüfen: Release vorhanden, `.streamDeckPlugin` angehängt, Beta als Vorabversion, Stable als „Latest“.
+4. Workflow „Release“ abwarten (`gh run watch`) und prüfen: Release vorhanden, beide `.streamDeckPlugin` angehängt (`MRstreamdeck-…` und `MRstreamdeck-Team-…`), Beta als Vorabversion, Stable als „Latest“.
 
 ## Prüfrunde
 `checks.yml` läuft bei jedem Push und vor jedem Release: bauen, `streamdeck validate`, packen, `npm audit --omit=dev` (ab hoch stoppt es; die Build-Werkzeuge stehen nur in der Zusammenfassung), CodeQL JavaScript/TypeScript (ab hoch stoppt es). Veröffentlicht wird genau die dort gepackte Datei mit Herkunftsnachweis (`gh attestation verify <datei> -R therealmarci/mrstreamdeck`).

@@ -2,13 +2,13 @@
   "name": "mrstreamdeck",
   "version": "0.1.0",
   "private": true,
-  "description": "MRadmin for the Stream Deck - your Minecraft server on your keys.",
+  "description": "MRadmin for the Stream Deck - your Minecraft server on your keys: one plugin for players, one for the team.",
   "type": "module",
   "scripts": {
-    "build": "rollup -c",
-    "watch": "rollup -c -w",
-    "validate": "streamdeck validate at.marcelr.mradmin.sdPlugin",
-    "pack": "streamdeck pack at.marcelr.mradmin.sdPlugin --output dist --force",
+    "build": "node scripts/sync-team.mjs && rollup -c",
+    "watch": "node scripts/sync-team.mjs && rollup -c -w",
+    "validate": "streamdeck validate at.marcelr.mradmin.sdPlugin && streamdeck validate at.marcelr.mradmin.team.sdPlugin",
+    "pack": "streamdeck pack at.marcelr.mradmin.sdPlugin --output dist --force && streamdeck pack at.marcelr.mradmin.team.sdPlugin --output dist --force",
     "icons": "node scripts/icons.mjs"
   },
   "dependencies": {

@@ -15,7 +15,7 @@ The chunk loader card only exists if the server has MRchunks.
 ## Setting up a card
 The settings window of a card (click the key in the Stream Deck app) is built the same way for all three:
 
-- **Contents:** all possible contents one below the other, each with a switch. Switch one or several on. To change the order, drag a row by the grip on the left to another place. For the **chunk loader** you choose exactly one loader - the key does not change through them.
+- **Contents:** all possible contents one below the other, each with a switch. Switch one or several on. To change the order, drag a row by the grip on the left to another place. For the **chunk loader** you choose exactly one loader - the key does not change through them. Below you can give it a **display name** that only counts on the Stream Deck (empty = real name).
 - **Display:** **Per page** sets how long each content stays (3 to 30 seconds, default 5). With only one content the card stays fixed.
 - **Connection:** at the very bottom; while the Stream Deck is connected, a compact line with player, server and whether the Stream Deck may switch things. A click unfolds it.
 

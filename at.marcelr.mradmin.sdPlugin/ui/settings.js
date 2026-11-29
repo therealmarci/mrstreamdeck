@@ -41,6 +41,8 @@ const TEXTS = {
 		tile: "Taste",
 		contentsTitle: "Inhalt",
 		loaderTitle: "Chunkloader",
+		aliasTitle: "Anzeigename",
+		aliasHint: "Nur auf dem Stream Deck - im Spiel behält der Chunkloader seinen Namen. Leer = echter Name.",
 		displayTitle: "Anzeige",
 		settingsTitle: "Einstellungen",
 		seconds: "Pro Seite",
@@ -91,6 +93,8 @@ const TEXTS = {
 		tile: "Key",
 		contentsTitle: "Contents",
 		loaderTitle: "Chunk loader",
+		aliasTitle: "Display name",
+		aliasHint: "Only on the Stream Deck - in game the chunk loader keeps its name. Empty = real name.",
 		displayTitle: "Display",
 		settingsTitle: "Settings",
 		seconds: "Per page",
@@ -245,6 +249,23 @@ $("disconnect").addEventListener("click", () => toPlugin({ type: "disconnect" })
 let contentsKey = "";
 let defaults = [];
 let dragged = null;
+/** content id -> its name, for the placeholder of the display name */
+let labels = {};
+
+/** The chosen content of a single-content card (chunk loader) - the one the display name belongs to. */
+function chosenOne() {
+	const on = [...$("contents").querySelectorAll("li[data-value]")].find((row) => row.querySelector("input").checked);
+	return on ? on.dataset.value : null;
+}
+
+/** Shows the display name of the chosen loader (its real name as placeholder). */
+function showAlias() {
+	const id = chosenOne();
+	const field = $("alias");
+	field.disabled = !id;
+	field.value = id && settings.aliases ? settings.aliases[id] ?? "" : "";
+	field.placeholder = id ? (labels[id] ?? "").replace(/ ([^)]*)$/, "") : "";
+}
 
 /** The time per page (button row) and the hint of the card; the content list comes with the first status. */
 function setupCard() {
@@ -266,6 +287,21 @@ function setupCard() {
 			send("setSettings", settings);
 		});
 	}
+	$("alias").addEventListener("change", () => {
+		const id = chosenOne();
+		if (!id) {
+			return;
+		}
+		const aliases = { ...(settings.aliases ?? {}) };
+		const name = $("alias").value.trim();
+		if (name) {
+			aliases[id] = name;
+		} else {
+			delete aliases[id];
+		}
+		settings.aliases = aliases;
+		send("setSettings", settings);
+	});
 	const list = $("contents");
 	list.addEventListener("dragover", (event) => {
 		if (!dragged) {
@@ -300,6 +336,8 @@ function contents(options) {
 	defaults = Array.isArray(options.defaults) ? options.defaults : [];
 	const single = options.single === true;
 	$("displayBlock").hidden = single;
+	$("aliasBlock").hidden = !single;
+	labels = Object.fromEntries(list.map((c) => [c.value, c.label]));
 	const key = JSON.stringify(list);
 	if (key === contentsKey || dragged) {
 		return;
@@ -330,6 +368,7 @@ function contents(options) {
 				}
 			}
 			saveContents();
+			showAlias();
 		});
 		row.addEventListener("dragstart", (event) => {
 			dragged = row;
@@ -341,5 +380,8 @@ function contents(options) {
 			dragged = null;
 			saveContents();
 		});
+	}
+	if (single) {
+		showAlias();
 	}
 }
