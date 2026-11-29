@@ -62,17 +62,32 @@
 	</section>
 
 	<!-- Settings of this key - only the block of the action is shown. -->
-	<section class="key" data-action="at.marcelr.mradmin.tickets" hidden>
+	<section class="key" data-action="at.marcelr.mradmin.server" hidden>
 		<div class="item">
-			<label class="label" for="mode" data-t="ticketsMode"></label>
+			<span class="label" data-t="pages"></span>
+			<div class="value checks">
+				<label><input type="checkbox" data-list="pages" value="alerts" checked /> <span data-t="page.alerts"></span></label>
+				<label><input type="checkbox" data-list="pages" value="maintenance" checked /> <span data-t="page.maintenance"></span></label>
+				<label><input type="checkbox" data-list="pages" value="players" checked /> <span data-t="page.players"></span></label>
+				<label><input type="checkbox" data-list="pages" value="tps" checked /> <span data-t="page.tps"></span></label>
+				<label><input type="checkbox" data-list="pages" value="restart" checked /> <span data-t="page.restart"></span></label>
+				<label><input type="checkbox" data-list="pages" value="inbox" checked /> <span data-t="page.inbox"></span></label>
+			</div>
+		</div>
+		<div class="item">
+			<label class="label" for="seconds" data-t="seconds"></label>
 			<div class="value">
-				<select id="mode" data-setting="mode">
-					<option value="auto" data-t="modeAuto"></option>
-					<option value="team" data-t="modeTeam"></option>
-					<option value="mine" data-t="modeMine"></option>
+				<select id="seconds" data-setting="seconds">
+					<option value="3">3 s</option>
+					<option value="5" selected>5 s</option>
+					<option value="8">8 s</option>
+					<option value="10">10 s</option>
+					<option value="15">15 s</option>
+					<option value="30">30 s</option>
 				</select>
 			</div>
 		</div>
+		<p class="hint" data-t="pagesHint"></p>
 	</section>
 
 	<section class="key" data-action="at.marcelr.mradmin.stats" hidden>

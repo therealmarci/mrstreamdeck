@@ -148,3 +148,30 @@ code {
 	background: var(--field);
 	color: #fff;
 }
+
+/* A list of checkboxes (contents of the server card). */
+.checks {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 4px 0;
+}
+
+.checks label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+}
+
+.checks input {
+	margin: 0;
+}
+
+.item:has(.checks) {
+	align-items: flex-start;
+}
+
+.item:has(.checks) .label {
+	padding-top: 6px;
+}

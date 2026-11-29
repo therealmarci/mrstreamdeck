@@ -32,10 +32,6 @@ const TEXTS = {
 		"error.key-wrong": "Der Schlüssel stimmt nicht.",
 		"error.rate-limit": "Zu viele Versuche - kurz warten.",
 		"error.no-url": "Bitte die Adresse eingeben.",
-		ticketsMode: "Anzeige",
-		modeAuto: "Automatisch",
-		modeTeam: "Tickets des Servers (Team)",
-		modeMine: "Meine Tickets",
 		stat: "Statistik",
 		metric: "Wert",
 		metricMspt: "Tick-Zeit",
@@ -44,6 +40,15 @@ const TEXTS = {
 		preset: "Vorlage",
 		announceHint: "Zweimal drücken sendet die Vorlage. Nur Vorlagen ohne einzusetzende Werte.",
 		tile: "Taste",
+		pages: "Inhalte",
+		"page.alerts": "Warnungen",
+		"page.maintenance": "Wartung",
+		"page.players": "Spieler online",
+		"page.tps": "TPS",
+		"page.restart": "Nächster Neustart",
+		"page.inbox": "Post",
+		seconds: "Anzeigedauer",
+		pagesHint: "Mehrere Inhalte wechseln nach der Anzeigedauer, einer bleibt fest stehen. Warnungen und Wartung erscheinen nur, wenn es welche gibt - eine laufende Wartung verdrängt alles andere.",
 		auto: "Automatisch (erste)",
 		nothing: "Noch nichts da",
 	},
@@ -76,10 +81,6 @@ const TEXTS = {
 		"error.key-wrong": "The key is wrong.",
 		"error.rate-limit": "Too many attempts - wait a moment.",
 		"error.no-url": "Please enter the address.",
-		ticketsMode: "Show",
-		modeAuto: "Automatic",
-		modeTeam: "Tickets of the server (team)",
-		modeMine: "My tickets",
 		stat: "Statistic",
 		metric: "Value",
 		metricMspt: "Tick time",
@@ -88,6 +89,15 @@ const TEXTS = {
 		preset: "Template",
 		announceHint: "Press twice to send the template. Only templates without values to fill in.",
 		tile: "Key",
+		pages: "Contents",
+		"page.alerts": "Warnings",
+		"page.maintenance": "Maintenance",
+		"page.players": "Players online",
+		"page.tps": "TPS",
+		"page.restart": "Next restart",
+		"page.inbox": "Inbox",
+		seconds: "Time per page",
+		pagesHint: "Several contents change after the time per page, a single one stays. Warnings and maintenance only appear when there are any - a running maintenance replaces everything else.",
 		auto: "Automatic (first)",
 		nothing: "Nothing there yet",
 	},
@@ -133,6 +143,19 @@ function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionIn
 		}
 		field.addEventListener("change", () => {
 			settings[field.dataset.setting] = field.value;
+			send("setSettings", settings);
+		});
+	}
+	// Lists of checkboxes (e.g. the contents of the server card): stored as an array, all ticked when not set yet.
+	for (const box of document.querySelectorAll("input[type=checkbox][data-list]")) {
+		const list = settings[box.dataset.list];
+		if (Array.isArray(list)) {
+			box.checked = list.includes(box.value);
+		}
+		box.addEventListener("change", () => {
+			const name = box.dataset.list;
+			settings[name] = [...document.querySelectorAll("input[type=checkbox][data-list=" + name + "]")]
+				.filter((b) => b.checked).map((b) => b.value);
 			send("setSettings", settings);
 		});
 	}

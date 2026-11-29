@@ -15,7 +15,7 @@ import { lang, t } from "../lib/i18n";
 import { type Tile, tone } from "../lib/render";
 import { MRadminAction } from "./base";
 
-/** How long a page of a rotating card stays. */
+/** How long a page of a rotating card stays unless its settings say otherwise. */
 const SLIDE_MILLIS = 5_000;
 /** After turning a dial, the card stays on the chosen page this long before it rotates again. */
 const HOLD_MILLIS = 15_000;
@@ -35,6 +35,11 @@ abstract class CardAction<S extends JsonObject = JsonObject> extends MRadminActi
 
 	/** Goes through its pages by itself (and is redrawn every second). */
 	protected rotates = false;
+
+	/** How long a page stays when the card goes through them by itself. */
+	protected slideMillis(_settings: S): number {
+		return SLIDE_MILLIS;
+	}
 
 	/** All pages the card has right now (empty = {@link empty}). */
 	protected abstract pages(state: DeckState, settings: S): Page[];
@@ -63,7 +68,7 @@ abstract class CardAction<S extends JsonObject = JsonObject> extends MRadminActi
 		if (pages.length === 0) {
 			return { page: this.empty(state, settings) };
 		}
-		const auto = Math.floor(Date.now() / SLIDE_MILLIS) % pages.length;
+		const auto = Math.floor(Date.now() / this.slideMillis(settings)) % pages.length;
 		if (action.isDial()) {
 			const dial = this.dials.get(action.id);
 			const held = dial && (!this.rotates || Date.now() - dial.turned < HOLD_MILLIS);
@@ -134,7 +139,7 @@ abstract class CardAction<S extends JsonObject = JsonObject> extends MRadminActi
 		}
 		const dial = this.dials.get(ev.action.id);
 		const start = dial && (!this.rotates || Date.now() - dial.turned < HOLD_MILLIS) ? dial.pick
-			: this.rotates ? Math.floor(Date.now() / SLIDE_MILLIS) : Math.max(0, this.chosen(this.pages(state, ev.payload.settings), ev.payload.settings));
+			: this.rotates ? Math.floor(Date.now() / this.slideMillis(ev.payload.settings)) : Math.max(0, this.chosen(this.pages(state, ev.payload.settings), ev.payload.settings));
 		this.dials.set(ev.action.id, { pick: start + ev.payload.ticks, turned: Date.now() });
 		await this.draw(ev.action, ev.payload.settings);
 	}
@@ -175,17 +180,29 @@ function dayClock(at: number): string {
 
 const HOUR = 3_600_000;
 
+/** What the server card can show, in this order (all by default). */
+const SERVER_PAGES = ["alerts", "maintenance", "players", "tps", "restart", "inbox"];
+
+type ServerSettings = { pages?: string[]; seconds?: string };
+
 /**
- * Server: goes through players online, TPS, the next restart and unread notifications - every warning and an
- * announced maintenance come as their own page (warnings first); while a maintenance runs it shows only that.
+ * Server: goes through what the player chose in its settings (default all) - warnings (each its own page, first), an
+ * announced maintenance, players online, TPS, the next restart, unread notifications - at the chosen pace; while a
+ * maintenance runs it shows only that (if maintenance is chosen). One page chosen = a fixed card.
  */
 @action({ UUID: "at.marcelr.mradmin.server" })
-export class ServerCard extends CardAction {
+export class ServerCard extends CardAction<ServerSettings> {
 	protected override rotates = true;
 
-	protected override pages(state: DeckState): Page[] {
+	protected override slideMillis(settings: ServerSettings): number {
+		const seconds = Number(settings.seconds);
+		return Number.isFinite(seconds) && seconds >= 2 ? seconds * 1000 : SLIDE_MILLIS;
+	}
+
+	protected override pages(state: DeckState, settings: ServerSettings): Page[] {
+		const shown = new Set(Array.isArray(settings.pages) ? settings.pages : SERVER_PAGES);
 		const now = connection.now();
-		const maintenance = state.maintenance;
+		const maintenance = shown.has("maintenance") ? state.maintenance : undefined;
 		if (maintenance?.phase === "active") {
 			return [{
 				icon: "tool",
@@ -197,7 +214,7 @@ export class ServerCard extends CardAction {
 			}];
 		}
 		const pages: Page[] = [];
-		for (const alert of state.alerts ?? []) {
+		for (const alert of shown.has("alerts") ? state.alerts ?? [] : []) {
 			pages.push({ icon: "alert", label: t("card.alert"), value: alert.title, tone: alert.critical ? "bad" : "warn", page: "/news" });
 		}
 		if (maintenance && (maintenance.phase === "upcoming" || maintenance.phase === "planned") && maintenance.start) {
@@ -212,18 +229,18 @@ export class ServerCard extends CardAction {
 			});
 		}
 		const server = state.server;
-		if (server) {
+		if (server && shown.has("players")) {
 			pages.push({ icon: "users", label: t("card.players"), value: `${server.online}/${server.max}`, sub: t("card.online"),
 				tone: server.online > 0 ? "good" : "off" });
-			if (server.tps !== undefined) {
-				const tps = server.tps;
-				pages.push({ icon: "pulse", label: "TPS", value: decimal(tps, lang()),
-					sub: t(tps < 15 ? "card.lagging" : tps < 18 ? "card.strained" : "card.smooth"),
-					tone: tps < 15 ? "bad" : tps < 18 ? "warn" : "good" });
-			}
+		}
+		if (server?.tps !== undefined && shown.has("tps")) {
+			const tps = server.tps;
+			pages.push({ icon: "pulse", label: "TPS", value: decimal(tps, lang()),
+				sub: t(tps < 15 ? "card.lagging" : tps < 18 ? "card.strained" : "card.smooth"),
+				tone: tps < 15 ? "bad" : tps < 18 ? "warn" : "good" });
 		}
 		const restart = state.restart;
-		if (restart) {
+		if (restart && shown.has("restart")) {
 			const left = restart.at - now;
 			pages.push({
 				icon: "power",
@@ -232,11 +249,11 @@ export class ServerCard extends CardAction {
 				sub: restart.countdown ? t("card.countdownRuns") : left < HOUR ? t("card.at", { time: clock(restart.at) }) : t("card.planned"),
 				tone: restart.countdown ? "warn" : "info",
 			});
-		} else {
+		} else if (shown.has("restart")) {
 			pages.push({ icon: "power", label: t("card.restart"), value: "–", sub: t("card.noRestart"), tone: "off" });
 		}
 		const inbox = state.inbox;
-		if (inbox) {
+		if (inbox && shown.has("inbox")) {
 			pages.push({
 				icon: "mail",
 				label: t("card.inbox"),
@@ -248,8 +265,9 @@ export class ServerCard extends CardAction {
 		return pages;
 	}
 
-	protected override empty(): Page {
-		return { icon: "server", label: t("server.title"), value: "–", tone: "off" };
+	protected override empty(_state: DeckState, settings: ServerSettings): Page {
+		const nothing = Array.isArray(settings.pages) && settings.pages.length === 0;
+		return { icon: "server", label: t("server.title"), value: "–", sub: t(nothing ? "card.choose" : "card.quiet"), tone: "off" };
 	}
 }
 

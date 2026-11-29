@@ -7,8 +7,8 @@
 		"Tooltip": "Wechselt zwischen Spielern online, TPS, nächstem Neustart und deinen ungelesenen Benachrichtigungen - Warnungen und Wartungen kommen als eigene Seite dazu."
 	},
 	"at.marcelr.mradmin.tickets": {
-		"Name": "Tickets",
-		"Tooltip": "Offene Tickets des Servers (Team) oder deine eigenen Tickets."
+		"Name": "Team: Tickets",
+		"Tooltip": "Offene Tickets des Servers, ungelesene gelb (Team)."
 	},
 	"at.marcelr.mradmin.stats": {
 		"Name": "Statistik",
@@ -35,8 +35,8 @@
 		"Tooltip": "Duell-Runden, die auf eine Prüfung warten (Team)."
 	},
 	"at.marcelr.mradmin.maintenance": {
-		"Name": "Wartung",
-		"Tooltip": "Laufende oder nächste Wartung."
+		"Name": "Team: Wartung",
+		"Tooltip": "Die laufende oder nächste Wartung (Team)."
 	},
 	"at.marcelr.mradmin.waitroom": {
 		"Name": "Team: Warteraum",

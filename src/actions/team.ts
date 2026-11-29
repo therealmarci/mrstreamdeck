@@ -62,8 +62,11 @@ export class AlertsAction extends MRadminAction {
 /** Maintenance: running (until when), coming (in how long) or none. */
 @action({ UUID: "at.marcelr.mradmin.maintenance" })
 export class MaintenanceAction extends MRadminAction {
-	protected override view(state: DeckState): Tile {
-		const m = state.team?.maintenance ?? state.maintenance;
+	protected override view(state: DeckState): Tile | null {
+		if (!state.team) {
+			return null;
+		}
+		const m = state.team.maintenance ?? state.maintenance;
 		if (m?.phase === "active") {
 			return { icon: "tool", title: t("maint.title"), value: t("maint.active"),
 				detail: m.end ? t("maint.until", { time: clock(m.end) }) : m.title ?? "", tone: "warn" };
@@ -75,8 +78,8 @@ export class MaintenanceAction extends MRadminAction {
 		return { icon: "tool", title: t("maint.title"), value: t("maint.none"), tone: "off" };
 	}
 
-	protected override page(state: DeckState): string {
-		return state.me.team ? "/admin/server/maintenance" : "/";
+	protected override page(): string {
+		return "/admin/server/maintenance";
 	}
 }
 

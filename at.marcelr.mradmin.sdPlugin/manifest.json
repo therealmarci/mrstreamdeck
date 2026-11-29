@@ -105,10 +105,10 @@
 			}
 		},
 		{
-			"Name": "Tickets",
+			"Name": "Team: Tickets",
 			"UUID": "at.marcelr.mradmin.tickets",
 			"Icon": "imgs/actions/tickets/icon",
-			"Tooltip": "Open tickets of the server (team) or your own tickets.",
+			"Tooltip": "Open tickets of the server, unread ones in yellow (team).",
 			"PropertyInspectorPath": "ui/settings.html",
 			"Controllers": [
 				"Keypad"
@@ -121,10 +121,10 @@
 			]
 		},
 		{
-			"Name": "Maintenance",
+			"Name": "Team: Maintenance",
 			"UUID": "at.marcelr.mradmin.maintenance",
 			"Icon": "imgs/actions/maintenance/icon",
-			"Tooltip": "Running or next maintenance.",
+			"Tooltip": "The current or next maintenance (team).",
 			"PropertyInspectorPath": "ui/settings.html",
 			"Controllers": [
 				"Keypad"

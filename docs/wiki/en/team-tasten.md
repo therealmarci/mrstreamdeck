@@ -9,10 +9,10 @@ Team keys show the same as the administration of the web interface - with the sa
 |---|---|---|---|
 | **Performance** | TPS, tick time or RAM (adjustable) with the curve of the last 10 minutes | performance page | `mradmin.status.health` |
 | **Warnings** | number of warnings of the dashboard, the most urgent below | overview | per warning as on the dashboard |
-| **Tickets** | open tickets, yellow with unread ones | tickets | `mradmin.tickets.view` |
+| **Team: Tickets** | open tickets, yellow with unread ones | tickets | `mradmin.tickets.view` |
 | **Chunk loader warnings** | locked, lag-disabled and conspicuous chunk loaders | chunk loader page | `mrchunks.admin.gui` |
 | **Duels to review** | rounds waiting for a review | review | `mrpvp.admin.review` |
-| **Maintenance** | running (until when) or coming (in how long) | maintenance | `mradmin.maintenance.view` |
+| **Team: Maintenance** | running (until when) or coming (in how long) | maintenance | `mradmin.maintenance.view` |
 | **Waiting room** | online, restarting or gone; how many are waiting | waiting room | `mradmin.status` |
 | **Staff chat** | new messages, the newest below | **mark as read** | `mradmin.staffchat` |
 | **Admin mode** | on or off (only while you are online) | **twice: switch** | `mradmin.mode` |

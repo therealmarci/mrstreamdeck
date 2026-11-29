@@ -27,6 +27,9 @@ The chunk loader card only exists if the server has MRchunks.
 
 While a maintenance runs, the server card shows **only the maintenance** with the time until its end.
 
+### Setting up the server card
+In the settings of the key, choose under **Contents** which pages it shows - one or several, all by default. With one page the card stays fixed, with several it changes after the **time per page** (3 to 30 seconds, default 5). Warnings and maintenance only appear while there are any.
+
 ## Stream Deck +
 As a dial, every card shows the same on the display:
 

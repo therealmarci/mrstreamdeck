@@ -9,10 +9,10 @@ Team-Tasten zeigen dasselbe wie die Verwaltung der Weboberfläche - mit denselbe
 |---|---|---|---|
 | **Leistung** | TPS, Tick-Zeit oder RAM (einstellbar) mit Kurve der letzten 10 Minuten | Leistungs-Seite | `mradmin.status.health` |
 | **Warnungen** | Anzahl der Warnungen des Dashboards, die dringendste darunter | Übersicht | je Warnung wie im Dashboard |
-| **Tickets** | offene Tickets, gelb bei ungelesenen | Tickets | `mradmin.tickets.view` |
+| **Team: Tickets** | offene Tickets, gelb bei ungelesenen | Tickets | `mradmin.tickets.view` |
 | **Chunkloader-Warnungen** | gesperrte, durch Lags abgeschaltete und auffällige Chunkloader | Chunkloader-Seite | `mrchunks.admin.gui` |
 | **Duelle zur Prüfung** | Runden, die auf eine Prüfung warten | Prüfen | `mrpvp.admin.review` |
-| **Wartung** | läuft (bis wann) oder kommt (in wie lange) | Wartung | `mradmin.maintenance.view` |
+| **Team: Wartung** | läuft (bis wann) oder kommt (in wie lange) | Wartung | `mradmin.maintenance.view` |
 | **Warteraum** | online, startet neu oder weg; wie viele warten | Warteraum | `mradmin.status` |
 | **Staff-Chat** | neue Nachrichten, die neueste darunter | **als gelesen markieren** | `mradmin.staffchat` |
 | **Admin-Modus** | an oder aus (nur wenn du online bist) | **zweimal: umschalten** | `mradmin.mode` |

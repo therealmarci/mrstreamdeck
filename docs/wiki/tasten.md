@@ -27,6 +27,9 @@ Die Chunkloader-Kachel gibt es nur, wenn der Server MRchunks hat.
 
 Läuft eine Wartung, zeigt die Server-Kachel **nur noch die Wartung** mit der Zeit bis zum Ende.
 
+### Server-Kachel einstellen
+In den Einstellungen der Taste wählst du unter **Inhalte**, welche Seiten sie zeigt - eine oder mehrere, Standard alle. Mit einer Seite bleibt die Kachel fest stehen, mit mehreren wechselt sie nach der **Anzeigedauer** (3 bis 30 Sekunden, Standard 5). Warnungen und Wartung erscheinen nur, wenn es gerade welche gibt.
+
 ## Stream Deck +
 Als Drehregler zeigt jede Kachel dasselbe auf dem Display:
 

@@ -27,7 +27,6 @@ export type DeckState = {
 	maintenance?: { phase: string; title?: string; start?: number; end?: number };
 	inbox?: { unread: number; alarm: boolean };
 	stats?: { key: string; value: string }[];
-	myTickets?: { open: number; unread: number };
 	sleep?: { world: string; night: boolean; sleeping: number; needed: number };
 	tiles: DeckTile[];
 	team?: TeamState;
