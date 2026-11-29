@@ -15,7 +15,7 @@ Die Chunkloader-Kachel gibt es nur, wenn der Server MRchunks hat.
 ## Kacheln einstellen
 Das Einstellungsfenster einer Kachel (Taste anklicken in der Stream-Deck-App) hat bei allen dreien denselben Aufbau:
 
-- **Inhalt:** alle möglichen Inhalte untereinander, jeder mit einem Schalter. Schalte einen oder mehrere ein. Die Reihenfolge änderst du, indem du eine Zeile am Griff links an eine andere Stelle ziehst. Beim **Chunkloader** wählst du genau einen Loader - die Taste wechselt nicht durch. Darunter kannst du ihm einen **Anzeigenamen** geben, der nur auf dem Stream Deck gilt (leer = echter Name).
+- **Inhalt:** alle möglichen Inhalte untereinander, jeder mit einem Schalter. Schalte einen oder mehrere ein. Die Reihenfolge änderst du, indem du eine Zeile am Griff links an eine andere Stelle ziehst. Beim **Chunkloader** wählst du genau einen Loader aus einer Liste - die Taste wechselt nicht durch. Darunter kannst du ihm einen **Anzeigenamen** geben, der nur auf dem Stream Deck gilt (leer = echter Name).
 - **Anzeige:** **Pro Seite** legt fest, wie lange jeder Inhalt zu sehen ist (3 bis 30 Sekunden, Standard 5). Mit nur einem Inhalt bleibt die Kachel fest stehen.
 - **Verbindung:** ganz unten; solange das Stream Deck verbunden ist, eine kompakte Zeile mit Spieler, Server und ob das Stream Deck schalten darf. Ein Klick klappt sie auf.
 
@@ -41,7 +41,7 @@ Ohne eigene Wahl zeigt die Server-Kachel alle Inhalte, die Chunkloader-Kachel de
 Warnungen und Wartung erscheinen nur, wenn es gerade welche gibt. Läuft eine Wartung, zeigt die Server-Kachel **nur noch die Wartung** mit der Zeit bis zum Ende.
 
 ## Stream Deck +
-Als Drehregler zeigt jede Kachel dasselbe auf dem Display - jeder Drehregler auf einer eigenen dunklen Fläche, Symbol und Wert mittig nebeneinander, der Zustand als farbiger Ring um das Symbol (gleiche Farben wie der Rahmen der Taste):
+Als Drehregler zeigt jede Kachel dasselbe auf dem Display - jeder Drehregler auf einer eigenen dunklen Fläche, das Symbol immer an derselben Stelle links, Wert und Beschriftung mittig daneben, der Zustand als farbiger Ring um das Symbol (gleiche Farben wie der Rahmen der Taste):
 
 | Drehregler | Drehen | Drücken / Tippen |
 |---|---|---|

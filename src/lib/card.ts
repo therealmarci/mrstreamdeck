@@ -211,22 +211,14 @@ export function cardKey(card: Card, steps?: Steps, ring?: Tone): string {
 	return svg(144, 144, parts);
 }
 
-/** Width of the value as drawn by {@link valueSvg}. */
-function valueWidth(v: Value): number {
-	if (v.kind === "lines") {
-		return Math.max(...v.lines.map((l) => measure(l, v.size, true)));
-	}
-	const unit = v.unit ? Math.round(v.size * 0.12) + measure(v.unit, Math.round(v.size * 0.45)) : 0;
-	return measure(v.value, v.size, true) + unit;
-}
-
 /** The strip around the dials, slightly darker than their panels - so dials side by side stand apart without colour. */
 const STRIP = "#0d0f12";
 const PANEL = "#1a1e24";
 
 /**
- * The card on the touch strip of a dial (200 x 100): a quiet panel per dial (dials side by side stand apart), symbol
- * and text as one group centred on it. No frame - the state is a ring around the symbol ({@code ring}, set by the
+ * The card on the touch strip of a dial (200 x 100): a quiet panel per dial (dials side by side stand apart), the
+ * symbol always at the same spot on the left, value and label centred in the room beside it - so nothing jumps
+ * when the value changes. No frame - the state is a ring around the symbol ({@code ring}, set by the
  * card like the frame of a key); only the label, no second line.
  */
 export function cardDial(card: Card, steps?: Steps, ring?: Tone): string {
@@ -235,25 +227,25 @@ export function cardDial(card: Card, steps?: Steps, ring?: Tone): string {
 	const ink = flash ? COLORS.background : COLORS.text;
 	const soft = flash ? COLORS.background : LABEL;
 	const r = 19;
-	const gap = 14;
-	const room = 200 - 20 - (2 * r + gap);
+	const symbolX = 14 + r; // fixed: the symbol never moves
+	const areaLeft = symbolX + r + 8;
+	const areaRight = 190;
+	const room = areaRight - areaLeft;
+	const center = (areaLeft + areaRight) / 2;
 	const value = layoutValue(card, [32, 27, 23], [16, 14], room);
 	const lines = value.kind === "lines";
 	const paging = steps !== undefined && steps.count > 1;
 	const label = fitLabel(card.label, [15, 13, 12], room, !paging);
 	const twoLabels = label.lines.length > 1;
-	const textWidth = Math.max(valueWidth(value), lines ? 0 : Math.max(...label.lines.map((l) => measure(l, label.size))));
-	const left = Math.max(10, (200 - (2 * r + gap + textWidth)) / 2);
 	const cy = 44; // the same height with and without page dots, so dials side by side line up
-	const textX = left + 2 * r + gap;
 	const parts = [
 		`<rect width="200" height="100" fill="${STRIP}"/>`,
 		`<rect x="3" y="3" width="194" height="94" rx="12" fill="${flash ? color : PANEL}"/>`,
-		symbol(card.icon, left + r, cy, r, color, flash),
-		`<circle cx="${(left + r).toFixed(1)}" cy="${cy}" r="${r}" fill="none" stroke="${flash ? COLORS.background : COLORS[ring ?? card.tone]}" stroke-width="3"/>`,
-		valueSvg(value, textX, lines ? cy : twoLabels ? cy - 14 : cy - 9, "start", ink, flash ? COLORS.background : SOFT),
-		lines ? "" : labelSvg(label, textX, twoLabels ? cy + 14 : cy + 21, "start", soft),
-		paging ? dots(steps, 100, 87, flash ? COLORS.background : color) : "",
+		symbol(card.icon, symbolX, cy, r, color, flash),
+		`<circle cx="${symbolX}" cy="${cy}" r="${r}" fill="none" stroke="${flash ? COLORS.background : COLORS[ring ?? card.tone]}" stroke-width="3"/>`,
+		valueSvg(value, center, lines ? cy : twoLabels ? cy - 14 : cy - 9, "middle", ink, flash ? COLORS.background : SOFT),
+		lines ? "" : labelSvg(label, center, twoLabels ? cy + 14 : cy + 21, "middle", soft),
+		paging ? dots(steps, center, 87, flash ? COLORS.background : color) : "",
 	];
 	return svg(200, 100, parts);
 }

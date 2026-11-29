@@ -254,8 +254,7 @@ let labels = {};
 
 /** The chosen content of a single-content card (chunk loader) - the one the display name belongs to. */
 function chosenOne() {
-	const on = [...$("contents").querySelectorAll("li[data-value]")].find((row) => row.querySelector("input").checked);
-	return on ? on.dataset.value : null;
+	return $("pick").value || null;
 }
 
 /** Shows the display name of the chosen loader (its real name as placeholder). */
@@ -287,6 +286,11 @@ function setupCard() {
 			send("setSettings", settings);
 		});
 	}
+	$("pick").addEventListener("change", () => {
+		settings.contents = $("pick").value ? [$("pick").value] : [];
+		send("setSettings", settings);
+		showAlias();
+	});
 	$("alias").addEventListener("change", () => {
 		const id = chosenOne();
 		if (!id) {
@@ -343,33 +347,31 @@ function contents(options) {
 		return;
 	}
 	contentsKey = key;
-	let chosen = new Set(Array.isArray(settings.contents) ? settings.contents : defaults);
-	if (single && chosen.size > 1) {
-		chosen = new Set([...chosen].slice(0, 1));
+	const chosen = new Set(Array.isArray(settings.contents) ? settings.contents : defaults);
+	// one content (chunk loader): a drop-down instead of the list of switches
+	$("contents").hidden = single;
+	$("pickLine").hidden = !single;
+	if (single) {
+		const pick = $("pick");
+		pick.innerHTML = list.length === 0 ? `<option value="">${escape(t("nothing"))}</option>`
+			: list.map((c) => `<option value="${escape(c.value)}">${escape(c.label)}</option>`).join("");
+		const current = list.find((c) => chosen.has(c.value))?.value ?? list[0]?.value ?? "";
+		pick.value = current;
+		showAlias();
+		return;
 	}
 	const order = Array.isArray(settings.order) ? settings.order : [];
 	const rank = (value) => (order.includes(value) ? order.indexOf(value) : Number.MAX_SAFE_INTEGER);
 	const sorted = list.map((choice, i) => ({ choice, i })).sort((a, b) => rank(a.choice.value) - rank(b.choice.value) || a.i - b.i);
 	const ul = $("contents");
 	ul.innerHTML = sorted.length === 0 ? `<li class="empty">${escape(t("nothing"))}</li>` : sorted.map(({ choice }) => `
-		<li draggable="${single ? "false" : "true"}" data-value="${escape(choice.value)}">
-			${single ? "" : `<span class="grip" title="${escape(t("drag"))}">⋮⋮</span>`}
+		<li draggable="true" data-value="${escape(choice.value)}">
+			<span class="grip" title="${escape(t("drag"))}">⋮⋮</span>
 			<span class="name">${escape(choice.label)}</span>
 			<label class="switch"><input type="checkbox"${chosen.has(choice.value) ? " checked" : ""} /><span></span></label>
 		</li>`).join("");
 	for (const row of ul.querySelectorAll("li[data-value]")) {
-		row.querySelector("input").addEventListener("change", (event) => {
-			if (single) {
-				// one loader at a time: switching one on switches the others off
-				for (const other of ul.querySelectorAll("input")) {
-					if (other !== event.target) {
-						other.checked = false;
-					}
-				}
-			}
-			saveContents();
-			showAlias();
-		});
+		row.querySelector("input").addEventListener("change", saveContents);
 		row.addEventListener("dragstart", (event) => {
 			dragged = row;
 			row.classList.add("dragging");
@@ -380,8 +382,5 @@ function contents(options) {
 			dragged = null;
 			saveContents();
 		});
-	}
-	if (single) {
-		showAlias();
 	}
 }

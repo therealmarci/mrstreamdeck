@@ -15,7 +15,7 @@ The chunk loader card only exists if the server has MRchunks.
 ## Setting up a card
 The settings window of a card (click the key in the Stream Deck app) is built the same way for all three:
 
-- **Contents:** all possible contents one below the other, each with a switch. Switch one or several on. To change the order, drag a row by the grip on the left to another place. For the **chunk loader** you choose exactly one loader - the key does not change through them. Below you can give it a **display name** that only counts on the Stream Deck (empty = real name).
+- **Contents:** all possible contents one below the other, each with a switch. Switch one or several on. To change the order, drag a row by the grip on the left to another place. For the **chunk loader** you pick exactly one loader from a list - the key does not change through them. Below you can give it a **display name** that only counts on the Stream Deck (empty = real name).
 - **Display:** **Per page** sets how long each content stays (3 to 30 seconds, default 5). With only one content the card stays fixed.
 - **Connection:** at the very bottom; while the Stream Deck is connected, a compact line with player, server and whether the Stream Deck may switch things. A click unfolds it.
 
@@ -41,7 +41,7 @@ Without a choice of your own, the server card shows all contents, the chunk load
 Warnings and maintenance only appear while there are any. While a maintenance runs, the server card shows **only the maintenance** with the time until its end.
 
 ## Stream Deck +
-As a dial, every card shows the same on the display - each dial on a dark panel of its own, symbol and value centred side by side, the state as a coloured ring around the symbol (the same colours as the frame of the key):
+As a dial, every card shows the same on the display - each dial on a dark panel of its own, the symbol always at the same spot on the left, value and label centred next to it, the state as a coloured ring around the symbol (the same colours as the frame of the key):
 
 | Dial | Turn | Press / tap |
 |---|---|---|

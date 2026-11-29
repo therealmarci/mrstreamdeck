@@ -411,3 +411,8 @@ summary.conn::-webkit-details-marker {
 details.inner {
 	margin: 4px 0 0 12px;
 }
+
+.line select,
+.line input {
+	flex: 1;
+}
