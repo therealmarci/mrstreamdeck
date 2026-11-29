@@ -2,7 +2,7 @@
 
 There are three cards for players. Each works as a **normal key** and, on the **Stream Deck +**, as a **dial** with the display above it.
 
-Every card shows a symbol in a coloured circle at the top, the value large in the middle (units like "min" small next to it) and the label below. A coloured frame all around the card shows the state - easy to see from an angle too: **green** all good, **yellow** attention, **red** problem, **blue** note, **grey** off or nothing going on. If a card has several pages, dots at the bottom show them - the large dot is the page shown right now. Long texts (e.g. warnings) wrap into two lines.
+Every card shows a symbol in a coloured circle at the top, the value large in the middle (units like "min" small next to it) and the label below. A coloured frame all around the card shows the state - easy to see from an angle too: **green** all good, **yellow** attention, **red** problem, **blue** note, **grey** off or nothing going on. If a card has several pages, dots at the bottom show them - the large dot is the page shown right now. The frame does not change with every page but shows the most important state of all pages (red before yellow before green). Long texts (e.g. warnings) wrap into two lines.
 
 | Card | Shows | Press (key) |
 |---|---|---|
@@ -31,7 +31,7 @@ While a maintenance runs, the server card shows **only the maintenance** with th
 In the settings of the key, choose under **Contents** which pages it shows - one or several, all by default. With one page the card stays fixed, with several it changes after the **time per page** (3 to 30 seconds, default 5). Warnings and maintenance only appear while there are any.
 
 ## Stream Deck +
-As a dial, every card shows the same on the display - symbol on the left, value and label next to it:
+As a dial, every card shows the same on the display - symbol and value centred side by side, the state as a coloured ring around the symbol:
 
 | Dial | Turn | Press / tap |
 |---|---|---|

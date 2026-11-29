@@ -2,7 +2,7 @@
 
 Für Spieler gibt es drei Kacheln. Jede geht als **normale Taste** und auf dem **Stream Deck +** als **Drehregler** mit dem Display darüber.
 
-Jede Kachel zeigt oben ein Symbol im farbigen Kreis, in der Mitte groß den Wert (Einheiten wie „min“ klein daneben) und darunter die Beschriftung. Ein farbiger Rahmen rund um die Kachel zeigt den Zustand - auch schräg von der Seite gut zu sehen: **grün** alles gut, **gelb** Achtung, **rot** Problem, **blau** Hinweis, **grau** aus oder nichts los. Hat eine Kachel mehrere Seiten, stehen unten Punkte - der große Punkt ist die Seite, die gerade zu sehen ist. Lange Texte (z.B. Warnungen) brechen in zwei Zeilen um.
+Jede Kachel zeigt oben ein Symbol im farbigen Kreis, in der Mitte groß den Wert (Einheiten wie „min“ klein daneben) und darunter die Beschriftung. Ein farbiger Rahmen rund um die Kachel zeigt den Zustand - auch schräg von der Seite gut zu sehen: **grün** alles gut, **gelb** Achtung, **rot** Problem, **blau** Hinweis, **grau** aus oder nichts los. Hat eine Kachel mehrere Seiten, stehen unten Punkte - der große Punkt ist die Seite, die gerade zu sehen ist. Der Rahmen wechselt dabei nicht mit jeder Seite, sondern zeigt den wichtigsten Zustand aller Seiten (rot vor gelb vor grün). Lange Texte (z.B. Warnungen) brechen in zwei Zeilen um.
 
 | Kachel | Zeigt | Drücken (Taste) |
 |---|---|---|
@@ -31,7 +31,7 @@ Läuft eine Wartung, zeigt die Server-Kachel **nur noch die Wartung** mit der Ze
 In den Einstellungen der Taste wählst du unter **Inhalte**, welche Seiten sie zeigt - eine oder mehrere, Standard alle. Mit einer Seite bleibt die Kachel fest stehen, mit mehreren wechselt sie nach der **Anzeigedauer** (3 bis 30 Sekunden, Standard 5). Warnungen und Wartung erscheinen nur, wenn es gerade welche gibt.
 
 ## Stream Deck +
-Als Drehregler zeigt jede Kachel dasselbe auf dem Display - Symbol links, Wert und Beschriftung daneben:
+Als Drehregler zeigt jede Kachel dasselbe auf dem Display - Symbol und Wert mittig nebeneinander, der Zustand als farbiger Ring um das Symbol:
 
 | Drehregler | Drehen | Drücken / Tippen |
 |---|---|---|

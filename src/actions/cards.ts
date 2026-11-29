@@ -12,13 +12,19 @@ import { type Card, cardDial, cardKey, type Steps } from "../lib/card";
 import { connection, type DeckState, type DeckTile } from "../lib/connection";
 import { countdown, decimal } from "../lib/format";
 import { lang, t } from "../lib/i18n";
-import { type Tile, tone } from "../lib/render";
+import { type Tile, type Tone, tone } from "../lib/render";
 import { MRadminAction } from "./base";
 
 /** How long a page of a rotating card stays unless its settings say otherwise. */
 const SLIDE_MILLIS = 5_000;
 /** After turning a dial, the card stays on the chosen page this long before it rotates again. */
 const HOLD_MILLIS = 15_000;
+
+/** The most important state among pages: a problem, else attention, else all good (calm otherwise). */
+function worst(pages: Page[]): Tone {
+	const tones = new Set(pages.map((p) => p.tone));
+	return tones.has("bad") ? "bad" : tones.has("warn") ? "warn" : tones.has("good") ? "good" : tones.has("info") ? "info" : "off";
+}
 
 /** A page of a card, with the page of the web interface a press opens. */
 type Page = Card & { page?: string };
@@ -62,8 +68,8 @@ abstract class CardAction<S extends JsonObject = JsonObject> extends MRadminActi
 		return { icon: page.icon, title: page.label, value: page.value, detail: page.sub, tone: page.tone };
 	}
 
-	/** The page shown now and the segments for the bar. */
-	private current(action: Action<S>, state: DeckState, settings: S): { page: Page; steps?: Steps } {
+	/** The page shown now, the page dots and - for a key going through pages - one steady frame colour. */
+	private current(action: Action<S>, state: DeckState, settings: S): { page: Page; steps?: Steps; frame?: Tone } {
 		const pages = this.pages(state, settings);
 		if (pages.length === 0) {
 			return { page: this.empty(state, settings) };
@@ -77,7 +83,7 @@ abstract class CardAction<S extends JsonObject = JsonObject> extends MRadminActi
 			return { page: pages[index]!, steps: { index, count: pages.length } };
 		}
 		if (this.rotates) {
-			return { page: pages[auto]!, steps: { index: auto, count: pages.length } };
+			return { page: pages[auto]!, steps: { index: auto, count: pages.length }, frame: pages.length > 1 ? worst(pages) : undefined };
 		}
 		const index = this.chosen(pages, settings);
 		return index < 0 ? { page: this.empty(state, settings) } : { page: pages[index]! };
@@ -88,17 +94,18 @@ abstract class CardAction<S extends JsonObject = JsonObject> extends MRadminActi
 		const state = connection.state;
 		let card: Card;
 		let steps: Steps | undefined;
+		let frame: Tone | undefined;
 		if (status) {
 			card = { icon: status.icon, label: status.title, value: status.value, sub: status.detail, tone: status.tone ?? "info" };
 		} else if (!state) {
 			return;
 		} else {
-			({ page: card, steps } = this.current(action, state, settings));
+			({ page: card, steps, frame } = this.current(action, state, settings));
 		}
 		if (action.isDial()) {
 			await action.setFeedback({ canvas: cardDial(card, steps) });
 		} else if (action.isKey()) {
-			await action.setImage(cardKey(card, steps));
+			await action.setImage(cardKey(card, steps, frame));
 			await action.setTitle("");
 		}
 	}
