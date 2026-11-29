@@ -67,7 +67,7 @@ abstract class PluginTileAction extends MRadminAction<Settings> {
 		return this.chosen(state, settings)?.link ?? "/";
 	}
 
-	protected override options(state: DeckState | null): JsonValue {
+	protected override options(state: DeckState | null, _dial: boolean): JsonValue {
 		return { tiles: this.matching(state).map((tile) => ({ value: `${tile.module}/${tile.id}`, label: `${tile.title} (${tile.module})` })) };
 	}
 }

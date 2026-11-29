@@ -52,7 +52,7 @@ export abstract class MRadminAction<S extends JsonObject = JsonObject> extends S
 	}
 
 	/** Extra things for the settings window of this key (e.g. the chunk loaders to choose from). */
-	protected options(_state: DeckState | null): JsonValue {
+	protected options(_state: DeckState | null, _dial: boolean): JsonValue {
 		return null;
 	}
 
@@ -250,7 +250,7 @@ export abstract class MRadminAction<S extends JsonObject = JsonObject> extends S
 				code: connection.link?.code ?? "",
 				linkUrl: connection.link?.url ?? "",
 				error: connection.lastError,
-				options: this.options(connection.state),
+				options: this.options(connection.state, current.isDial()),
 			});
 		} catch {
 			// the window just closed

@@ -15,7 +15,7 @@ Die Chunkloader-Kachel gibt es nur, wenn der Server MRchunks hat.
 ## Kacheln einstellen
 Das Einstellungsfenster einer Kachel (Taste anklicken in der Stream-Deck-App) hat bei allen dreien denselben Aufbau:
 
-- **Inhalt:** alle möglichen Inhalte untereinander, jeder mit einem Schalter. Schalte einen oder mehrere ein. Die Reihenfolge änderst du, indem du eine Zeile am Griff links an eine andere Stelle ziehst. Beim **Chunkloader** wählst du genau einen Loader aus einer Liste - die Taste wechselt nicht durch. Darunter kannst du ihm einen **Anzeigenamen** geben, der nur auf dem Stream Deck gilt (leer = echter Name).
+- **Inhalt:** alle möglichen Inhalte untereinander, jeder mit einem Schalter. Schalte einen oder mehrere ein. Die Reihenfolge änderst du, indem du eine Zeile am Griff links an eine andere Stelle ziehst. Bei der **Chunkloader-Taste** wählst du genau einen Loader aus einer Liste - die Taste wechselt nicht durch. Beim **Chunkloader-Drehregler** schaltest du mehrere Loader ein und sortierst sie; Drehen geht von einem zum nächsten (ohne automatisches Wechseln). Darunter kannst du ihm einen **Anzeigenamen** geben, der nur auf dem Stream Deck gilt (leer = echter Name).
 - **Anzeige:** **Pro Seite** legt fest, wie lange jeder Inhalt zu sehen ist (3 bis 30 Sekunden, Standard 5). Mit nur einem Inhalt bleibt die Kachel fest stehen.
 - **Verbindung:** ganz unten; solange das Stream Deck verbunden ist, eine kompakte Zeile mit Spieler, Server und ob das Stream Deck schalten darf. Ein Klick klappt sie auf.
 
@@ -46,7 +46,7 @@ Als Drehregler zeigt jede Kachel dasselbe auf dem Display - jeder Drehregler auf
 | Drehregler | Drehen | Drücken / Tippen |
 |---|---|---|
 | **Server** | blättert durch die eingeschalteten Inhalte (nach 15 Sekunden geht es von selbst weiter) | öffnet die passende Seite der Weboberfläche |
-| **Chunkloader** | wählt einen anderen deiner Chunkloader (bleibt dort stehen) | **schaltet den gezeigten an oder aus** |
+| **Chunkloader** | geht zum nächsten der eingeschalteten Chunkloader (bleibt dort stehen) | **schaltet den gezeigten an oder aus** |
 | **Statistik** | blättert durch die eingeschalteten Statistiken | Statistik-Seite |
 
 Fürs Team gibt es zusätzlich **Leistung live** und **Neustart** als Drehregler - siehe [Tasten fürs Team](team-tasten.md#stream-deck-).

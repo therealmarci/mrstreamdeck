@@ -74,8 +74,8 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 	protected abstract ring(state: DeckState, shown: Page | undefined): Tone;
 
 	/**
-	 * Exactly one content (the chunk loader card): the key shows the chosen one and never goes through pages; on a dial,
-	 * turning picks among all of them and stays there.
+	 * Never goes through pages by itself (the chunk loader card): the key shows exactly one content (chosen in a
+	 * drop-down); a dial shows the chosen contents in the player's order, turning goes from one to the next and stays.
 	 */
 	protected single = false;
 
@@ -121,15 +121,12 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 	/** The page shown now, the page dots and the colour of frame/ring. */
 	private current(action: Action<CardSettings>, state: DeckState, settings: CardSettings): { page: Page; steps?: Steps; ring: Tone } {
 		const dial = action.isDial() ? this.dials.get(action.id) : undefined;
-		if (this.single && dial) {
-			// a dial of a single-content card: turning picks among all contents and stays
-			const all = this.items(state, settings);
-			if (all.length > 0) {
-				const index = ((dial.pick % all.length) + all.length) % all.length;
-				return { page: all[index]!, steps: { index, count: all.length }, ring: this.ring(state, all[index]) };
-			}
-		}
 		const pages = this.pages(state, settings);
+		if (this.single && action.isDial() && pages.length > 1) {
+			// a dial of the chunk loader card: the chosen loaders in order, turning moves on and stays (no going round)
+			const index = (((dial?.pick ?? 0) % pages.length) + pages.length) % pages.length;
+			return { page: pages[index]!, steps: { index, count: pages.length }, ring: this.ring(state, pages[index]) };
+		}
 		if (pages.length === 0) {
 			return { page: this.empty(state, Array.isArray(settings.contents) && settings.contents.length === 0), ring: this.ring(state, undefined) };
 		}
@@ -169,8 +166,12 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 	}
 
 	/** The settings window gets the contents to choose from and which ones count as chosen when nothing is set. */
-	protected override options(state: DeckState | null): JsonValue {
-		return { contents: this.choices(state), defaults: this.defaults(state), single: this.single };
+	/**
+	 * The settings window gets the contents to choose from, which count as chosen when nothing is set, whether it is a
+	 * drop-down (one content: the chunk loader key) and whether the card goes round by itself (time per page).
+	 */
+	protected override options(state: DeckState | null, dial: boolean): JsonValue {
+		return { contents: this.choices(state), defaults: this.defaults(state), single: this.single && !dial, auto: !this.single };
 	}
 
 	// ------------------------------------------------------------- events
@@ -204,9 +205,7 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 		const dial = this.dials.get(ev.action.id);
 		let start: number;
 		if (this.single) {
-			const all = this.items(connection.state, ev.payload.settings);
-			const chosen = this.chosen(connection.state, ev.payload.settings)[0];
-			start = dial ? dial.pick : Math.max(0, all.findIndex((p) => p.id === chosen));
+			start = dial ? dial.pick : 0;
 		} else {
 			start = dial && Date.now() - dial.turned < HOLD_MILLIS ? dial.pick : Math.floor(Date.now() / this.seconds(ev.payload.settings));
 		}
@@ -360,7 +359,8 @@ const loaders = (state: DeckState | null): DeckTile[] => (state?.tiles ?? []).fi
 
 /**
  * Chunk loader: one of the player's loaders, own or invited to (MRchunks through MRadmin) - a press switches it on or
- * off. Default: the first loader. On a dial, turning picks another loader. The player may give loaders own names
+ * off. Default: the first loader. On a dial the player switches several loaders on and sorts them; turning goes from
+ * one to the next. The player may give loaders own names
  * (aliases, in the settings of the key) - only on the Stream Deck, the loader keeps its name in game.
  */
 @action({ UUID: "at.marcelr.mradmin.chunkloader" })
@@ -398,7 +398,7 @@ export class ChunkloaderCard extends CardAction {
 	}
 
 	protected override empty(state: DeckState, chosenNothing: boolean): Page {
-		return { id: "", icon: "grid", label: chosenNothing ? t("card.choose") : "Chunkloader", value: "–",
+		return { id: "", icon: "grid", label: chosenNothing ? t("card.choose") : t("card.chunkloader"), value: "–",
 			sub: chosenNothing ? t("card.choose") : loaders(state).length > 0 ? t("tile.none") : t("dial.noLoaders"), tone: "off" };
 	}
 

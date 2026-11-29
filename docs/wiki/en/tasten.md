@@ -15,7 +15,7 @@ The chunk loader card only exists if the server has MRchunks.
 ## Setting up a card
 The settings window of a card (click the key in the Stream Deck app) is built the same way for all three:
 
-- **Contents:** all possible contents one below the other, each with a switch. Switch one or several on. To change the order, drag a row by the grip on the left to another place. For the **chunk loader** you pick exactly one loader from a list - the key does not change through them. Below you can give it a **display name** that only counts on the Stream Deck (empty = real name).
+- **Contents:** all possible contents one below the other, each with a switch. Switch one or several on. To change the order, drag a row by the grip on the left to another place. For the **chunk loader key** you pick exactly one loader from a list - the key does not change through them. For the **chunk loader dial** you switch several loaders on and sort them; turning goes from one to the next (no automatic changing). Below you can give it a **display name** that only counts on the Stream Deck (empty = real name).
 - **Display:** **Per page** sets how long each content stays (3 to 30 seconds, default 5). With only one content the card stays fixed.
 - **Connection:** at the very bottom; while the Stream Deck is connected, a compact line with player, server and whether the Stream Deck may switch things. A click unfolds it.
 
@@ -46,7 +46,7 @@ As a dial, every card shows the same on the display - each dial on a dark panel 
 | Dial | Turn | Press / tap |
 |---|---|---|
 | **Server** | goes through the contents switched on (after 15 seconds it goes on by itself) | opens the matching page of the web interface |
-| **Chunk loader** | picks another of your chunk loaders (stays there) | **switches the one shown on or off** |
+| **Chunk loader** | goes to the next of the chunk loaders switched on (stays there) | **switches the one shown on or off** |
 | **Statistics** | goes through the statistics switched on | statistics page |
 
 For the team there are also **Performance live** and **Restart** as dials - see [Keys for the team](team-tasten.md#stream-deck-).

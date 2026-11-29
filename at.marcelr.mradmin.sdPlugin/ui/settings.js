@@ -49,6 +49,7 @@ const TEXTS = {
 		secondsHint: "Gilt, wenn mehrere Inhalte an sind - sie wechseln dann nach dieser Zeit. Ein Inhalt bleibt fest stehen.",
 		"hint.server": "Ziehen ändert die Reihenfolge. Warnungen stehen immer zuerst, eine laufende Wartung verdrängt alle anderen Seiten.",
 		"hint.chunkloader": "Drücken schaltet den Chunkloader an oder aus. Am Drehregler wählt Drehen einen anderen.",
+		"hint.chunkloaderDial": "Schalte die Chunkloader ein, durch die das Drehen blättern soll, und zieh sie in die Reihenfolge. Drücken schaltet den gezeigten an oder aus.",
 		"conn.ok": "verbunden",
 		"hint.stats": "Ziehen ändert die Reihenfolge. Große Zahlen werden gerundet (12,3 Tsd.).",
 		drag: "Ziehen zum Sortieren",
@@ -101,6 +102,7 @@ const TEXTS = {
 		secondsHint: "Counts when several contents are on - they then change after this time. A single content stays.",
 		"hint.server": "Drag to change the order. Warnings always come first, a running maintenance replaces all other pages.",
 		"hint.chunkloader": "Pressing switches the chunk loader on or off. On a dial, turning picks another one.",
+		"hint.chunkloaderDial": "Switch on the chunk loaders turning should go through and drag them into order. Pressing switches the one shown on or off.",
 		"conn.ok": "connected",
 		"hint.stats": "Drag to change the order. Big numbers are rounded (12.3k).",
 		drag: "Drag to sort",
@@ -115,6 +117,8 @@ let actionId;
 let settings = {};
 let texts = TEXTS.en;
 let lastStatus = "";
+/** The settings window belongs to a dial of the Stream Deck + (not a key). */
+let isDial = false;
 
 const $ = (id) => document.getElementById(id);
 const t = (key, values = {}) => (texts[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
@@ -135,6 +139,7 @@ function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionIn
 	const app = JSON.parse(info);
 	const action = JSON.parse(actionInfo);
 	actionId = action.action;
+	isDial = action.controller === "Encoder";
 	settings = action.payload?.settings ?? {};
 	texts = String(app.application?.language ?? "en").startsWith("de") ? TEXTS.de : TEXTS.en;
 
@@ -273,7 +278,7 @@ function setupCard() {
 		return;
 	}
 	const kind = actionId.split(".").pop();
-	$("contentsHint").textContent = t("hint." + kind);
+	$("contentsHint").textContent = t("hint." + kind + (kind === "chunkloader" && isDial ? "Dial" : ""));
 	$("contentsTitle").textContent = t(kind === "chunkloader" ? "loaderTitle" : "contentsTitle");
 	const seconds = String(settings.seconds ?? "5");
 	for (const button of $("seconds").querySelectorAll("button")) {
@@ -339,7 +344,7 @@ function contents(options) {
 	}
 	defaults = Array.isArray(options.defaults) ? options.defaults : [];
 	const single = options.single === true;
-	$("displayBlock").hidden = single;
+	$("displayBlock").hidden = options.auto === false;
 	$("aliasBlock").hidden = !single;
 	labels = Object.fromEntries(list.map((c) => [c.value, c.label]));
 	const key = JSON.stringify(list);

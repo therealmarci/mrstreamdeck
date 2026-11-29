@@ -1,6 +1,6 @@
 // Test without a Stream Deck: plays the Stream Deck app (WebSocket), starts the built plugin, puts keys on a pretend
 // device and saves what the plugin draws as one picture.
-//   node scripts/fake-deck.mjs <server-url> <key> <out.png> [--team] [actions...] [--press <action>]...
+//   node scripts/fake-deck.mjs <server-url> <key> <out.png> [--team] [actions...] [--press <action>]... [--rotate <action>]...
 // --team starts the team plugin (MRadmin Team) instead of the player plugin.
 // Only for development - the key is the one of a test device.
 import { Resvg } from "@resvg/resvg-js";
@@ -10,11 +10,13 @@ import { WebSocketServer } from "ws";
 
 const [url, token, out, ...rest] = process.argv.slice(2);
 const presses = [];
+const rotates = [];
 const actions = [];
 let team = false;
 for (let i = 0; i < rest.length; i++) {
 	if (rest[i] === "--team") team = true;
 	else if (rest[i] === "--press") presses.push(rest[++i]);
+	else if (rest[i] === "--rotate") rotates.push(rest[++i]);
 	else actions.push(rest[i]);
 }
 // "stats@dial" puts a card on a dial instead of a key, "stats={...}" gives it settings.
@@ -51,8 +53,13 @@ server.on("connection", (socket) => {
 			log.push(`${m.event} ${m.context ?? ""} ${JSON.stringify(m.payload ?? "")}`);
 		}
 	});
-	// presses after the first state arrived
+	// presses (and turns of dials) after the first state arrived
 	setTimeout(() => {
+		for (const r of rotates) {
+			const index = actions.findIndex((a) => settingsOf(a).name === r && settingsOf(a).dial);
+			send({ event: "dialRotate", action: `${prefix}.${r}`, context: `ctx${index}`, device: "dev1",
+				payload: { settings: settingsOf(actions[index]).settings, coordinates: { column: 0, row: 0 }, ticks: 1, pressed: false, controller: "Encoder" } });
+		}
 		for (const p of presses) {
 			const index = actions.findIndex((a) => settingsOf(a).name === p);
 			send({ event: "keyDown", action: `${prefix}.${p}`, context: `ctx${index}`, device: "dev1",

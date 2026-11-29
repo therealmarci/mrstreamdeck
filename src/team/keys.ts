@@ -193,7 +193,7 @@ export class RestartAction extends MRadminAction<RestartSettings> {
 		}
 	}
 
-	protected override options(state: DeckState | null): JsonValue {
+	protected override options(state: DeckState | null, _dial: boolean): JsonValue {
 		return { minutes: (state?.team?.restartControl?.delays ?? []).map((d) => d / 60_000).filter((m) => m > 0) };
 	}
 }
@@ -223,7 +223,7 @@ export class AnnounceAction extends MRadminAction<{ preset?: string }> {
 		}
 	}
 
-	protected override options(state: DeckState | null): JsonValue {
+	protected override options(state: DeckState | null, _dial: boolean): JsonValue {
 		return { presets: (state?.team?.announce ?? []).filter((p) => !p.values).map((p) => p.name) };
 	}
 }

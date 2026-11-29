@@ -416,3 +416,8 @@ details.inner {
 .line input {
 	flex: 1;
 }
+
+/* hidden always wins over the display of a class (.line, .panel ...) */
+[hidden] {
+	display: none !important;
+}
