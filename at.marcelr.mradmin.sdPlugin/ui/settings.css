@@ -149,36 +149,176 @@ code {
 	color: #fff;
 }
 
-/* A list of checkboxes (contents of the server card). */
-.checks {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	padding: 4px 0;
+/* Section headings: small, quiet, the same left edge as the fields. */
+h2 {
+	margin: 10px 0 4px 12px;
+	font-size: 8pt;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--muted);
 }
 
-.checks label {
+section:first-of-type h2:first-child {
+	margin-top: 2px;
+}
+
+.hint.wide {
+	margin-left: 12px;
+}
+
+/* The contents of a card: one row each - grip to drag, name, switch. */
+.toggles {
+	margin: 0 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.toggles li {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	min-height: 22px;
+	height: 28px;
+	padding: 0 6px 0 4px;
+	border-radius: 4px;
+	background: #353535;
+}
+
+.toggles li + li {
+	margin-top: 3px;
+}
+
+.toggles li.dragging {
+	opacity: 0.5;
+	outline: 1px dashed var(--accent);
+}
+
+.toggles li.empty {
+	padding-left: 10px;
+	color: var(--muted);
+	background: none;
+}
+
+.grip {
+	flex: none;
+	width: 12px;
+	color: #6f6f6f;
+	font-size: 10pt;
+	letter-spacing: -2px;
+	cursor: grab;
+	user-select: none;
+}
+
+.name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A small on/off switch instead of a checkbox. */
+.switch {
+	position: relative;
+	flex: none;
+	width: 30px;
+	height: 16px;
 	cursor: pointer;
 }
 
-/* Checkboxes keep their own size (the rule for fields above would stretch them over the whole width). */
-.checks input[type="checkbox"] {
-	flex: none;
-	width: 14px;
-	height: 14px;
+.switch input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
 	margin: 0;
 	padding: 0;
-	accent-color: var(--accent);
+	opacity: 0;
+	cursor: pointer;
 }
 
-.item:has(.checks) {
-	align-items: flex-start;
+.switch span {
+	position: absolute;
+	inset: 0;
+	border-radius: 8px;
+	background: #555;
+	transition: background 0.15s;
+	pointer-events: none;
 }
 
-.item:has(.checks) .label {
-	padding-top: 6px;
+.switch span::before {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: #ddd;
+	transition: transform 0.15s;
+}
+
+.switch input:checked + span {
+	background: var(--accent);
+}
+
+.switch input:checked + span::before {
+	transform: translateX(14px);
+	background: #fff;
+}
+
+/* A row of buttons where exactly one is chosen (time per page). */
+.seg {
+	display: flex;
+}
+
+.seg button {
+	flex: 1;
+	min-width: 0;
+	padding: 0;
+	border-radius: 0;
+	background: var(--field);
+	color: var(--text);
+}
+
+.seg button + button {
+	border-left: 1px solid var(--bg);
+}
+
+.seg button:first-child {
+	border-radius: 3px 0 0 3px;
+}
+
+.seg button:last-child {
+	border-radius: 0 3px 3px 0;
+}
+
+.seg button.active {
+	background: var(--accent);
+	color: #fff;
+}
+
+/* The connection: one line with its state, unfolds for setting up. */
+#connBox {
+	margin: 0;
+}
+
+#connBox > summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 0 6px 12px;
+	color: var(--text);
+}
+
+.summary-title {
+	font-size: 8pt;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+details.inner {
+	margin: 4px 0 0 12px;
 }

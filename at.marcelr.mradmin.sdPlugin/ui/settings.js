@@ -32,7 +32,6 @@ const TEXTS = {
 		"error.key-wrong": "Der Schlüssel stimmt nicht.",
 		"error.rate-limit": "Zu viele Versuche - kurz warten.",
 		"error.no-url": "Bitte die Adresse eingeben.",
-		stat: "Statistik",
 		metric: "Wert",
 		metricMspt: "Tick-Zeit",
 		minutes: "Countdown",
@@ -40,15 +39,15 @@ const TEXTS = {
 		preset: "Vorlage",
 		announceHint: "Zweimal drücken sendet die Vorlage. Nur Vorlagen ohne einzusetzende Werte.",
 		tile: "Taste",
-		pages: "Inhalte",
-		"page.alerts": "Warnungen",
-		"page.maintenance": "Wartung",
-		"page.players": "Spieler online",
-		"page.tps": "TPS",
-		"page.restart": "Nächster Neustart",
-		"page.inbox": "Post",
-		seconds: "Anzeigedauer",
-		pagesHint: "Mehrere Inhalte wechseln nach der Anzeigedauer, einer bleibt fest stehen. Warnungen und Wartung erscheinen nur, wenn es welche gibt - eine laufende Wartung verdrängt alles andere.",
+		contentsTitle: "Inhalt",
+		displayTitle: "Anzeige",
+		settingsTitle: "Einstellungen",
+		seconds: "Pro Seite",
+		secondsHint: "Gilt, wenn mehrere Inhalte an sind - sie wechseln dann nach dieser Zeit. Ein Inhalt bleibt fest stehen.",
+		"hint.server": "Ziehen ändert die Reihenfolge. Warnungen stehen immer zuerst, eine laufende Wartung verdrängt alle anderen Seiten.",
+		"hint.chunkloader": "Ziehen ändert die Reihenfolge. Drücken schaltet den gerade gezeigten Chunkloader an oder aus.",
+		"hint.stats": "Ziehen ändert die Reihenfolge. Große Zahlen werden gerundet (12,3 Tsd.).",
+		drag: "Ziehen zum Sortieren",
 		auto: "Automatisch (erste)",
 		nothing: "Noch nichts da",
 	},
@@ -81,7 +80,6 @@ const TEXTS = {
 		"error.key-wrong": "The key is wrong.",
 		"error.rate-limit": "Too many attempts - wait a moment.",
 		"error.no-url": "Please enter the address.",
-		stat: "Statistic",
 		metric: "Value",
 		metricMspt: "Tick time",
 		minutes: "Countdown",
@@ -89,15 +87,15 @@ const TEXTS = {
 		preset: "Template",
 		announceHint: "Press twice to send the template. Only templates without values to fill in.",
 		tile: "Key",
-		pages: "Contents",
-		"page.alerts": "Warnings",
-		"page.maintenance": "Maintenance",
-		"page.players": "Players online",
-		"page.tps": "TPS",
-		"page.restart": "Next restart",
-		"page.inbox": "Inbox",
-		seconds: "Time per page",
-		pagesHint: "Several contents change after the time per page, a single one stays. Warnings and maintenance only appear when there are any - a running maintenance replaces everything else.",
+		contentsTitle: "Contents",
+		displayTitle: "Display",
+		settingsTitle: "Settings",
+		seconds: "Per page",
+		secondsHint: "Counts when several contents are on - they then change after this time. A single content stays.",
+		"hint.server": "Drag to change the order. Warnings always come first, a running maintenance replaces all other pages.",
+		"hint.chunkloader": "Drag to change the order. Pressing switches the chunk loader shown on or off.",
+		"hint.stats": "Drag to change the order. Big numbers are rounded (12.3k).",
+		drag: "Drag to sort",
 		auto: "Automatic (first)",
 		nothing: "Nothing there yet",
 	},
@@ -108,6 +106,7 @@ let context;
 let actionId;
 let settings = {};
 let texts = TEXTS.en;
+let lastStatus = "";
 
 const $ = (id) => document.getElementById(id);
 const t = (key, values = {}) => (texts[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
@@ -146,19 +145,7 @@ function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionIn
 			send("setSettings", settings);
 		});
 	}
-	// Lists of checkboxes (e.g. the contents of the server card): stored as an array, all ticked when not set yet.
-	for (const box of document.querySelectorAll("input[type=checkbox][data-list]")) {
-		const list = settings[box.dataset.list];
-		if (Array.isArray(list)) {
-			box.checked = list.includes(box.value);
-		}
-		box.addEventListener("change", () => {
-			const name = box.dataset.list;
-			settings[name] = [...document.querySelectorAll("input[type=checkbox][data-list=" + name + "]")]
-				.filter((b) => b.checked).map((b) => b.value);
-			send("setSettings", settings);
-		});
-	}
+	setupCard();
 	$("name").value = "Stream Deck";
 
 	socket = new WebSocket("ws://127.0.0.1:" + port);
@@ -194,6 +181,12 @@ function fill(options) {
 
 function show(s) {
 	fill(s.options);
+	contents(s.options);
+	// the connection unfolds by itself when something is to do there, and folds once connected
+	if (s.status !== lastStatus) {
+		$("connBox").open = s.status !== "ok";
+		lastStatus = s.status;
+	}
 	const tone = s.status === "ok" ? "ok" : s.status === "linking" ? "warn" : s.status === "setup" ? "" : "bad";
 	$("status").className = "status " + tone;
 	$("status").textContent = t("status." + s.status, { player: s.player + (s.server ? " · " + s.server : "") })
@@ -232,3 +225,91 @@ $("useKey").addEventListener("click", () => {
 $("openLink").addEventListener("click", () => toPlugin({ type: "open-link" }));
 $("cancel").addEventListener("click", () => toPlugin({ type: "cancel" }));
 $("disconnect").addEventListener("click", () => toPlugin({ type: "disconnect" }));
+
+// ------------------------------------------------------------------ player cards
+
+/** The ids the choice list was last built from - rebuilt only when they change (never while dragging). */
+let contentsKey = "";
+let defaults = [];
+let dragged = null;
+
+/** The time per page (button row) and the hint of the card; the content list comes with the first status. */
+function setupCard() {
+	const card = document.querySelector("section.card");
+	if (card.hidden) {
+		return;
+	}
+	$("contentsHint").textContent = t("hint." + actionId.split(".").pop());
+	const seconds = String(settings.seconds ?? "5");
+	for (const button of $("seconds").querySelectorAll("button")) {
+		button.classList.toggle("active", button.dataset.value === seconds);
+		button.addEventListener("click", () => {
+			settings.seconds = button.dataset.value;
+			for (const b of $("seconds").querySelectorAll("button")) {
+				b.classList.toggle("active", b === button);
+			}
+			send("setSettings", settings);
+		});
+	}
+	const list = $("contents");
+	list.addEventListener("dragover", (event) => {
+		if (!dragged) {
+			return;
+		}
+		event.preventDefault();
+		const before = [...list.children].find((row) => row !== dragged
+			&& event.clientY < row.getBoundingClientRect().top + row.offsetHeight / 2);
+		if (before) {
+			list.insertBefore(dragged, before);
+		} else {
+			list.appendChild(dragged);
+		}
+	});
+}
+
+/** Stores the order of the rows and which ones are on. */
+function saveContents() {
+	const rows = [...$("contents").children];
+	settings.order = rows.map((row) => row.dataset.value);
+	settings.contents = rows.filter((row) => row.querySelector("input").checked).map((row) => row.dataset.value);
+	send("setSettings", settings);
+}
+
+/** The contents to choose as rows: grip to drag, name, switch - in the player's order, chosen ones switched on. */
+function contents(options) {
+	const card = document.querySelector("section.card");
+	const list = options?.contents;
+	if (card.hidden || !Array.isArray(list)) {
+		return;
+	}
+	defaults = Array.isArray(options.defaults) ? options.defaults : [];
+	const key = JSON.stringify(list);
+	if (key === contentsKey || dragged) {
+		return;
+	}
+	contentsKey = key;
+	const chosen = new Set(Array.isArray(settings.contents) ? settings.contents : defaults);
+	const order = Array.isArray(settings.order) ? settings.order : [];
+	const rank = (value) => (order.includes(value) ? order.indexOf(value) : Number.MAX_SAFE_INTEGER);
+	const sorted = list.map((choice, i) => ({ choice, i })).sort((a, b) => rank(a.choice.value) - rank(b.choice.value) || a.i - b.i);
+	const ul = $("contents");
+	ul.innerHTML = sorted.length === 0 ? `<li class="empty">${escape(t("nothing"))}</li>` : sorted.map(({ choice }) => `
+		<li draggable="true" data-value="${escape(choice.value)}">
+			<span class="grip" title="${escape(t("drag"))}">⋮⋮</span>
+			<span class="name">${escape(choice.label)}</span>
+			<label class="switch"><input type="checkbox"${chosen.has(choice.value) ? " checked" : ""} /><span></span></label>
+		</li>`).join("");
+	for (const row of ul.querySelectorAll("li[data-value]")) {
+		row.querySelector("input").addEventListener("change", saveContents);
+		row.addEventListener("dragstart", (event) => {
+			dragged = row;
+			row.classList.add("dragging");
+			event.dataTransfer.effectAllowed = "move";
+		});
+		row.addEventListener("dragend", () => {
+			row.classList.remove("dragging");
+			dragged = null;
+			saveContents();
+		});
+	}
+}

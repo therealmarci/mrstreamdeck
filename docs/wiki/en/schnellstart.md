@@ -2,7 +2,7 @@
 
 1. **Download:** get [MRstreamdeck](https://mrtechnology.marcelr.at/download/mrstreamdeck/) and double-click the file `MRstreamdeck-….streamDeckPlugin` - the Stream Deck app installs the plugin.
 2. **Drag a key:** in the Stream Deck app, drag a key from **MRadmin** (e.g. **Server overview**) onto your Stream Deck.
-3. **Connect:** in the settings of the key, enter the **server address** - the address of your server's web interface (e.g. `https://admin.myserver.org`) - and click **Connect with a code**. The key now shows a code like `K7Q-4MX`.
+3. **Connect:** in the settings of the key, at the bottom under **Connection**, enter the **server address** - the address of your server's web interface (e.g. `https://admin.myserver.org`) - and click **Connect with a code**. The key now shows a code like `K7Q-4MX`.
 4. **Confirm:** type `/web link K7Q-4MX` in game and click **[Connect]** - or **Confirm in the browser** and click **Connect** there. Done: the key shows the players online.
 
 The connection is shared by all MRadmin keys - simply drag more keys over.

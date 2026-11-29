@@ -6,37 +6,43 @@ Every card shows a symbol in a coloured circle at the top, the value large in th
 
 | Card | Shows | Press (key) |
 |---|---|---|
-| **Server** | changes every 5 seconds between the pages below | opens the matching page of the web interface |
-| **Chunk loader** | name, state (on, off, locked …) and size of one of your chunk loaders - your own or one you are invited to | **switches it on or off** (only if the Stream Deck [may switch](verbinden.md#view-only-or-also-switch)) |
-| **Statistics** | one of your game statistics - big numbers rounded: from 10,000 "12.3k", from a million "1.23M" | statistics page |
-
-> [!TIP]
-> Which chunk loader or which statistic: choose it in the settings of the key. Without a choice the key takes the first chunk loader or the play time.
+| **Server** | warnings, maintenance, players online, TPS, next restart and inbox - see [below](#the-contents-of-the-server-card) | opens the matching page of the web interface |
+| **Chunk loader** | name, state (on, off, locked …) and size of your chunk loaders - your own or ones you are invited to | **switches the one shown on or off** (only if the Stream Deck [may switch](verbinden.md#view-only-or-also-switch)) |
+| **Statistics** | your game statistics - big numbers rounded: from 10,000 "12.3k", from a million "1.23M" | statistics page |
 
 The chunk loader card only exists if the server has MRchunks.
 
-## The pages of the server card
-| Page | Shows |
+## Setting up a card
+The settings window of a card (click the key in the Stream Deck app) is built the same way for all three:
+
+- **Contents:** all possible contents one below the other, each with a switch. Switch one or several on. To change the order, drag a row by the grip on the left to another place.
+- **Display:** **Per page** sets how long each content stays (3 to 30 seconds, default 5). With only one content the card stays fixed.
+- **Connection:** at the very bottom; while the Stream Deck is connected, just one line with its state.
+
+Without a choice of your own, the server card shows all contents, the chunk loader card your first chunk loader and the statistics card the play time.
+
+> [!TIP]
+> Several chunk loaders on one key: pressing always switches the one shown right now.
+
+## The contents of the server card
+| Content | Shows |
 |---|---|
-| **Warning** | an active warning of the server (red critical, yellow warning) - every warning has a page of its own and comes first |
+| **Warnings** | every active warning of the server as a page of its own (red critical, yellow warning) - always first, wherever it stands in the order |
 | **Maintenance** | an announced maintenance: countdown to its start (more than a day ahead: day and time) |
-| **Players** | players online / maximum |
-| **TPS** | the performance of the server (smooth, strained, lagging) |
-| **Restart** | the next restart or stop: countdown, for planned restarts the time |
+| **Players online** | players online / maximum |
+| **TPS** | the performance of the server |
+| **Next restart** | the next restart or stop: countdown, for planned restarts the time |
 | **Inbox** | your unread notifications (red on a crash) |
 
-While a maintenance runs, the server card shows **only the maintenance** with the time until its end.
-
-### Setting up the server card
-In the settings of the key, choose under **Contents** which pages it shows - one or several, all by default. With one page the card stays fixed, with several it changes after the **time per page** (3 to 30 seconds, default 5). Warnings and maintenance only appear while there are any.
+Warnings and maintenance only appear while there are any. While a maintenance runs, the server card shows **only the maintenance** with the time until its end.
 
 ## Stream Deck +
 As a dial, every card shows the same on the display - symbol and value centred side by side, the state as a coloured ring around the symbol:
 
 | Dial | Turn | Press / tap |
 |---|---|---|
-| **Server** | goes through the pages (after 15 seconds it goes on by itself) | opens the matching page of the web interface |
-| **Chunk loader** | goes through your chunk loaders | **switches the one shown on or off** |
-| **Statistics** | goes through your statistics | statistics page |
+| **Server** | goes through the contents switched on (after 15 seconds it goes on by itself) | opens the matching page of the web interface |
+| **Chunk loader** | goes through the chunk loaders switched on | **switches the one shown on or off** |
+| **Statistics** | goes through the statistics switched on | statistics page |
 
 For the team there are also **Performance live** and **Restart** as dials - see [Keys for the team](team-tasten.md#stream-deck-).

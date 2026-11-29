@@ -6,37 +6,43 @@ Jede Kachel zeigt oben ein Symbol im farbigen Kreis, in der Mitte groß den Wert
 
 | Kachel | Zeigt | Drücken (Taste) |
 |---|---|---|
-| **Server** | wechselt alle 5 Sekunden zwischen den Seiten unten | öffnet die passende Seite der Weboberfläche |
-| **Chunkloader** | Name, Zustand (an, aus, gesperrt …) und Größe eines deiner Chunkloader - eigener oder einer, zu dem du eingeladen bist | **schaltet ihn an oder aus** (nur wenn das Stream Deck [schalten darf](verbinden.md#nur-anzeigen-oder-auch-schalten)) |
-| **Statistik** | eine deiner Spielstatistiken - große Zahlen gerundet: ab 10.000 „12,3 Tsd.“, ab einer Million „1,23 Mio.“ | Statistik-Seite |
-
-> [!TIP]
-> Welcher Chunkloader bzw. welche Statistik: in den Einstellungen der Taste wählen. Ohne Auswahl nimmt die Taste den ersten Chunkloader bzw. die Spielzeit.
+| **Server** | Warnungen, Wartung, Spieler online, TPS, nächster Neustart und Post - siehe [unten](#die-inhalte-der-server-kachel) | öffnet die passende Seite der Weboberfläche |
+| **Chunkloader** | Name, Zustand (an, aus, gesperrt …) und Größe deiner Chunkloader - eigene oder solche, zu denen du eingeladen bist | **schaltet den gezeigten an oder aus** (nur wenn das Stream Deck [schalten darf](verbinden.md#nur-anzeigen-oder-auch-schalten)) |
+| **Statistik** | deine Spielstatistiken - große Zahlen gerundet: ab 10.000 „12,3 Tsd.“, ab einer Million „1,23 Mio.“ | Statistik-Seite |
 
 Die Chunkloader-Kachel gibt es nur, wenn der Server MRchunks hat.
 
-## Die Seiten der Server-Kachel
-| Seite | Zeigt |
+## Kacheln einstellen
+Das Einstellungsfenster einer Kachel (Taste anklicken in der Stream-Deck-App) hat bei allen dreien denselben Aufbau:
+
+- **Inhalt:** alle möglichen Inhalte untereinander, jeder mit einem Schalter. Schalte einen oder mehrere ein. Die Reihenfolge änderst du, indem du eine Zeile am Griff links an eine andere Stelle ziehst.
+- **Anzeige:** **Pro Seite** legt fest, wie lange jeder Inhalt zu sehen ist (3 bis 30 Sekunden, Standard 5). Mit nur einem Inhalt bleibt die Kachel fest stehen.
+- **Verbindung:** ganz unten; solange das Stream Deck verbunden ist, nur eine Zeile mit dem Zustand.
+
+Ohne eigene Wahl zeigt die Server-Kachel alle Inhalte, die Chunkloader-Kachel deinen ersten Chunkloader und die Statistik-Kachel die Spielzeit.
+
+> [!TIP]
+> Mehrere Chunkloader auf einer Taste: Drücken schaltet immer den, der gerade zu sehen ist.
+
+## Die Inhalte der Server-Kachel
+| Inhalt | Zeigt |
 |---|---|
-| **Warnung** | eine aktive Warnung des Servers (rot kritisch, gelb Warnung) - jede Warnung hat eine eigene Seite und kommt zuerst |
+| **Warnungen** | jede aktive Warnung des Servers als eigene Seite (rot kritisch, gelb Warnung) - immer zuerst, egal wo sie in der Reihenfolge steht |
 | **Wartung** | eine angekündigte Wartung: Countdown bis zum Beginn (mehr als einen Tag vorher Tag und Uhrzeit) |
-| **Spieler** | Spieler online / maximal |
-| **TPS** | die Leistung des Servers (flüssig, angespannt, laggt) |
-| **Neustart** | der nächste Neustart oder Stopp: Countdown, bei geplanten Neustarts die Uhrzeit |
+| **Spieler online** | Spieler online / maximal |
+| **TPS** | die Leistung des Servers |
+| **Nächster Neustart** | der nächste Neustart oder Stopp: Countdown, bei geplanten Neustarts die Uhrzeit |
 | **Post** | deine ungelesenen Benachrichtigungen (rot bei einem Absturz) |
 
-Läuft eine Wartung, zeigt die Server-Kachel **nur noch die Wartung** mit der Zeit bis zum Ende.
-
-### Server-Kachel einstellen
-In den Einstellungen der Taste wählst du unter **Inhalte**, welche Seiten sie zeigt - eine oder mehrere, Standard alle. Mit einer Seite bleibt die Kachel fest stehen, mit mehreren wechselt sie nach der **Anzeigedauer** (3 bis 30 Sekunden, Standard 5). Warnungen und Wartung erscheinen nur, wenn es gerade welche gibt.
+Warnungen und Wartung erscheinen nur, wenn es gerade welche gibt. Läuft eine Wartung, zeigt die Server-Kachel **nur noch die Wartung** mit der Zeit bis zum Ende.
 
 ## Stream Deck +
 Als Drehregler zeigt jede Kachel dasselbe auf dem Display - Symbol und Wert mittig nebeneinander, der Zustand als farbiger Ring um das Symbol:
 
 | Drehregler | Drehen | Drücken / Tippen |
 |---|---|---|
-| **Server** | blättert durch die Seiten (danach läuft sie nach 15 Sekunden von selbst weiter) | öffnet die passende Seite der Weboberfläche |
-| **Chunkloader** | blättert durch deine Chunkloader | **schaltet den gezeigten an oder aus** |
-| **Statistik** | blättert durch deine Statistiken | Statistik-Seite |
+| **Server** | blättert durch die eingeschalteten Inhalte (nach 15 Sekunden geht es von selbst weiter) | öffnet die passende Seite der Weboberfläche |
+| **Chunkloader** | blättert durch die eingeschalteten Chunkloader | **schaltet den gezeigten an oder aus** |
+| **Statistik** | blättert durch die eingeschalteten Statistiken | Statistik-Seite |
 
 Fürs Team gibt es zusätzlich **Leistung live** und **Neustart** als Drehregler - siehe [Tasten fürs Team](team-tasten.md#stream-deck-).

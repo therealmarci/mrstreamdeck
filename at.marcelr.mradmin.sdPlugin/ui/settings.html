@@ -6,98 +6,29 @@
 	<link rel="stylesheet" href="settings.css" />
 </head>
 <body>
-	<!-- Connection: the same for every key (the plugin keeps one connection). -->
-	<section id="connection">
+	<!-- The player cards (server, chunk loader, statistics): contents to choose and sort, time per page. -->
+	<section class="key card" data-action="at.marcelr.mradmin.server at.marcelr.mradmin.chunkloader at.marcelr.mradmin.stats" hidden>
+		<h2 data-t="contentsTitle"></h2>
+		<ul id="contents" class="toggles"></ul>
+		<p class="hint wide" id="contentsHint"></p>
+
+		<h2 data-t="displayTitle"></h2>
 		<div class="item">
-			<span class="label" data-t="connection"></span>
-			<div class="value"><span id="status" class="status"></span></div>
-		</div>
-
-		<div id="setup" hidden>
-			<div class="item">
-				<label class="label" for="url" data-t="address"></label>
-				<div class="value"><input id="url" type="text" placeholder="https://admin.example.org" spellcheck="false" /></div>
-			</div>
-			<div class="item">
-				<label class="label" for="name" data-t="name"></label>
-				<div class="value"><input id="name" type="text" maxlength="40" /></div>
-			</div>
-			<div class="item">
-				<span class="label"></span>
-				<div class="value"><button id="connect" data-t="connectCode"></button></div>
-			</div>
-			<details>
-				<summary data-t="withKey"></summary>
-				<div class="item">
-					<label class="label" for="key" data-t="key"></label>
-					<div class="value"><input id="key" type="password" placeholder="mrd_…" spellcheck="false" autocomplete="off" /></div>
-				</div>
-				<div class="item">
-					<span class="label"></span>
-					<div class="value"><button id="useKey" data-t="connectKey"></button></div>
-				</div>
-				<p class="hint" data-t="keyHint"></p>
-			</details>
-		</div>
-
-		<div id="linking" hidden>
-			<div class="code" id="code"></div>
-			<p class="hint" id="linkHint"></p>
-			<div class="item">
-				<span class="label"></span>
-				<div class="value row">
-					<button id="openLink" data-t="openBrowser"></button>
-					<button id="cancel" class="secondary" data-t="cancel"></button>
-				</div>
+			<span class="label" data-t="seconds"></span>
+			<div class="value seg" id="seconds">
+				<button type="button" data-value="3">3 s</button>
+				<button type="button" data-value="5">5 s</button>
+				<button type="button" data-value="8">8 s</button>
+				<button type="button" data-value="15">15 s</button>
+				<button type="button" data-value="30">30 s</button>
 			</div>
 		</div>
-
-		<div id="connected" hidden>
-			<div class="item">
-				<span class="label"></span>
-				<div class="value"><button id="disconnect" class="secondary" data-t="disconnect"></button></div>
-			</div>
-		</div>
-		<p class="error" id="error" hidden></p>
+		<p class="hint" data-t="secondsHint"></p>
 	</section>
 
-	<!-- Settings of this key - only the block of the action is shown. -->
-	<section class="key" data-action="at.marcelr.mradmin.server" hidden>
-		<div class="item">
-			<span class="label" data-t="pages"></span>
-			<div class="value checks">
-				<label><input type="checkbox" data-list="pages" value="alerts" checked /> <span data-t="page.alerts"></span></label>
-				<label><input type="checkbox" data-list="pages" value="maintenance" checked /> <span data-t="page.maintenance"></span></label>
-				<label><input type="checkbox" data-list="pages" value="players" checked /> <span data-t="page.players"></span></label>
-				<label><input type="checkbox" data-list="pages" value="tps" checked /> <span data-t="page.tps"></span></label>
-				<label><input type="checkbox" data-list="pages" value="restart" checked /> <span data-t="page.restart"></span></label>
-				<label><input type="checkbox" data-list="pages" value="inbox" checked /> <span data-t="page.inbox"></span></label>
-			</div>
-		</div>
-		<div class="item">
-			<label class="label" for="seconds" data-t="seconds"></label>
-			<div class="value">
-				<select id="seconds" data-setting="seconds">
-					<option value="3">3 s</option>
-					<option value="5" selected>5 s</option>
-					<option value="8">8 s</option>
-					<option value="10">10 s</option>
-					<option value="15">15 s</option>
-					<option value="30">30 s</option>
-				</select>
-			</div>
-		</div>
-		<p class="hint" data-t="pagesHint"></p>
-	</section>
-
-	<section class="key" data-action="at.marcelr.mradmin.stats" hidden>
-		<div class="item">
-			<label class="label" for="stat" data-t="stat"></label>
-			<div class="value"><select id="stat" data-setting="stat" data-options="stats"></select></div>
-		</div>
-	</section>
-
+	<!-- Settings of the team keys - only the block of the action is shown. -->
 	<section class="key" data-action="at.marcelr.mradmin.performance" hidden>
+		<h2 data-t="settingsTitle"></h2>
 		<div class="item">
 			<label class="label" for="metric" data-t="metric"></label>
 			<div class="value">
@@ -111,6 +42,7 @@
 	</section>
 
 	<section class="key" data-action="at.marcelr.mradmin.restart" hidden>
+		<h2 data-t="settingsTitle"></h2>
 		<div class="item">
 			<label class="label" for="minutes" data-t="minutes"></label>
 			<div class="value"><select id="minutes" data-setting="minutes" data-options="minutes"></select></div>
@@ -119,6 +51,7 @@
 	</section>
 
 	<section class="key" data-action="at.marcelr.mradmin.announce" hidden>
+		<h2 data-t="settingsTitle"></h2>
 		<div class="item">
 			<label class="label" for="preset" data-t="preset"></label>
 			<div class="value"><select id="preset" data-setting="preset" data-options="presets"></select></div>
@@ -126,11 +59,69 @@
 		<p class="hint" data-t="announceHint"></p>
 	</section>
 
-	<section class="key" data-action="at.marcelr.mradmin.chunkloader at.marcelr.mradmin.chunkwarnings at.marcelr.mradmin.review" hidden>
+	<section class="key" data-action="at.marcelr.mradmin.chunkwarnings at.marcelr.mradmin.review" hidden>
+		<h2 data-t="settingsTitle"></h2>
 		<div class="item">
 			<label class="label" for="tile" data-t="tile"></label>
 			<div class="value"><select id="tile" data-setting="tile" data-options="tiles"></select></div>
 		</div>
+	</section>
+
+	<!-- Connection: the same for every key (the plugin keeps one connection) - folded while connected. -->
+	<section id="connection">
+		<details id="connBox">
+			<summary>
+				<span class="summary-title" data-t="connection"></span>
+				<span id="status" class="status"></span>
+			</summary>
+
+			<div id="setup" hidden>
+				<div class="item">
+					<label class="label" for="url" data-t="address"></label>
+					<div class="value"><input id="url" type="text" placeholder="https://admin.example.org" spellcheck="false" /></div>
+				</div>
+				<div class="item">
+					<label class="label" for="name" data-t="name"></label>
+					<div class="value"><input id="name" type="text" maxlength="40" /></div>
+				</div>
+				<div class="item">
+					<span class="label"></span>
+					<div class="value"><button id="connect" data-t="connectCode"></button></div>
+				</div>
+				<details class="inner">
+					<summary data-t="withKey"></summary>
+					<div class="item">
+						<label class="label" for="key" data-t="key"></label>
+						<div class="value"><input id="key" type="password" placeholder="mrd_…" spellcheck="false" autocomplete="off" /></div>
+					</div>
+					<div class="item">
+						<span class="label"></span>
+						<div class="value"><button id="useKey" data-t="connectKey"></button></div>
+					</div>
+					<p class="hint" data-t="keyHint"></p>
+				</details>
+			</div>
+
+			<div id="linking" hidden>
+				<div class="code" id="code"></div>
+				<p class="hint" id="linkHint"></p>
+				<div class="item">
+					<span class="label"></span>
+					<div class="value row">
+						<button id="openLink" data-t="openBrowser"></button>
+						<button id="cancel" class="secondary" data-t="cancel"></button>
+					</div>
+				</div>
+			</div>
+
+			<div id="connected" hidden>
+				<div class="item">
+					<span class="label"></span>
+					<div class="value"><button id="disconnect" class="secondary" data-t="disconnect"></button></div>
+				</div>
+			</div>
+			<p class="error" id="error" hidden></p>
+		</details>
 	</section>
 
 	<script src="settings.js"></script>

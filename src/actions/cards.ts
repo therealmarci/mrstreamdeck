@@ -7,7 +7,7 @@ import streamDeck, {
 	type WillAppearEvent,
 	type WillDisappearEvent,
 } from "@elgato/streamdeck";
-import type { JsonObject, JsonValue } from "@elgato/utils";
+import type { JsonValue } from "@elgato/utils";
 import { type Card, cardDial, cardKey, type Steps } from "../lib/card";
 import { connection, type DeckState, type DeckTile } from "../lib/connection";
 import { compact, countdown, decimal } from "../lib/format";
@@ -15,10 +15,33 @@ import { lang, t } from "../lib/i18n";
 import { type Tile, type Tone, tone } from "../lib/render";
 import { MRadminAction } from "./base";
 
-/** How long a page of a rotating card stays unless its settings say otherwise. */
+/** How long a page stays unless the settings of the card say otherwise. */
 const SLIDE_MILLIS = 5_000;
-/** After turning a dial, the card stays on the chosen page this long before it rotates again. */
+/** After turning a dial, the card stays on the chosen page this long before it goes on by itself. */
 const HOLD_MILLIS = 15_000;
+
+/**
+ * The settings every player card has (set in its settings window): which contents it shows, in which order, and how
+ * long each page stays.
+ */
+type CardSettings = {
+	/** the chosen contents (ids of {@link CardAction.choices}); missing = {@link CardAction.defaults} */
+	contents?: string[];
+	/** the order the player dragged the contents into (ids not in it come after, in their own order) */
+	order?: string[];
+	/** seconds per page */
+	seconds?: string;
+};
+
+/**
+ * A page of a card: the content it belongs to ({@code id}), the page of the web interface a press opens, and two
+ * rules of the server card - {@code first} pages come before all others (warnings), an {@code exclusive} page replaces
+ * all others (a running maintenance).
+ */
+type Page = Card & { id: string; page?: string; first?: boolean; exclusive?: boolean };
+
+/** One content to choose in the settings window. */
+type Choice = { value: string; label: string };
 
 /** The most important state among pages: a problem, else attention, else all good (calm otherwise). */
 function worst(pages: Page[]): Tone {
@@ -26,70 +49,86 @@ function worst(pages: Page[]): Tone {
 	return tones.has("bad") ? "bad" : tones.has("warn") ? "warn" : tones.has("good") ? "good" : tones.has("info") ? "info" : "off";
 }
 
-/** A page of a card, with the page of the web interface a press opens. */
-type Page = Card & { page?: string };
-
 /**
- * A player card: works as a key and as a dial of the Stream Deck + (touch strip). It has pages - the server card goes
- * through them by itself, the others show the one chosen in the settings of the key; on a dial, turning goes through
- * them. Not connected: the same notes as all keys (set up, code, offline …).
+ * A player card: works as a key and as a dial of the Stream Deck + (touch strip). The player chooses one or more
+ * contents in its settings and drags them into an order; with more than one the card goes through them at the chosen
+ * pace, on a dial turning goes through them too. Not connected: the same notes as all keys (set up, code, offline …).
  */
-abstract class CardAction<S extends JsonObject = JsonObject> extends MRadminAction<S> {
+abstract class CardAction extends MRadminAction<CardSettings> {
 	/** Dial per action id: the page turned to and when. */
 	private dials = new Map<string, { pick: number; turned: number }>();
 	private timer: NodeJS.Timeout | null = null;
 
-	/** Goes through its pages by itself (and is redrawn every second). */
-	protected rotates = false;
+	/** Every page the card could show right now, in the natural order of its contents. */
+	protected abstract items(state: DeckState): Page[];
 
-	/** How long a page stays when the card goes through them by itself. */
-	protected slideMillis(_settings: S): number {
-		return SLIDE_MILLIS;
-	}
+	/** The contents to choose from in the settings window, in their natural order. */
+	protected abstract choices(state: DeckState | null): Choice[];
 
-	/** All pages the card has right now (empty = {@link empty}). */
-	protected abstract pages(state: DeckState, settings: S): Page[];
+	/** The contents chosen while the player has not chosen any. */
+	protected abstract defaults(state: DeckState | null): string[];
 
 	/** What the card shows without any page. */
-	protected abstract empty(state: DeckState, settings: S): Page;
-
-	/** Which page a key shows when it does not rotate (e.g. the chosen chunk loader); -1 = the chosen one is gone. */
-	protected chosen(_pages: Page[], _settings: S): number {
-		return 0;
-	}
+	protected abstract empty(state: DeckState, chosenNothing: boolean): Page;
 
 	/** A press on the page shown - by default opens its page of the web interface. */
-	protected async use(_action: Action<S>, _state: DeckState, _settings: S, page: Page | undefined): Promise<void> {
+	protected async use(_action: Action<CardSettings>, _state: DeckState, page: Page | undefined): Promise<void> {
 		await connection.open(page?.page ?? "/");
 	}
 
-	protected override view(state: DeckState, settings: S): Tile | null {
-		const page = this.pages(state, settings)[0] ?? this.empty(state, settings);
+	private chosen(state: DeckState | null, settings: CardSettings): string[] {
+		return Array.isArray(settings.contents) ? settings.contents : this.defaults(state);
+	}
+
+	private seconds(settings: CardSettings): number {
+		const seconds = Number(settings.seconds);
+		return Number.isFinite(seconds) && seconds >= 2 ? seconds * 1000 : SLIDE_MILLIS;
+	}
+
+	/** The pages shown: the chosen contents in the player's order, first pages before, an exclusive page alone. */
+	private pages(state: DeckState, settings: CardSettings): Page[] {
+		const chosen = new Set(this.chosen(state, settings));
+		const order = Array.isArray(settings.order) ? settings.order : [];
+		const rank = (id: string) => {
+			const i = order.indexOf(id);
+			return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+		};
+		const list = this.items(state)
+			.map((page, natural) => ({ page, natural }))
+			.filter(({ page }) => chosen.has(page.id))
+			.sort((a, b) => rank(a.page.id) - rank(b.page.id) || a.natural - b.natural)
+			.map(({ page }) => page);
+		const exclusive = list.filter((p) => p.exclusive);
+		if (exclusive.length > 0) {
+			return exclusive;
+		}
+		return [...list.filter((p) => p.first), ...list.filter((p) => !p.first)];
+	}
+
+	protected override view(state: DeckState, settings: CardSettings): Tile | null {
+		const page = this.pages(state, settings)[0] ?? this.empty(state, false);
 		return { icon: page.icon, title: page.label, value: page.value, detail: page.sub, tone: page.tone };
 	}
 
 	/** The page shown now, the page dots and - for a key going through pages - one steady frame colour. */
-	private current(action: Action<S>, state: DeckState, settings: S): { page: Page; steps?: Steps; frame?: Tone } {
+	private current(action: Action<CardSettings>, state: DeckState, settings: CardSettings): { page: Page; steps?: Steps; frame?: Tone } {
 		const pages = this.pages(state, settings);
 		if (pages.length === 0) {
-			return { page: this.empty(state, settings) };
+			return { page: this.empty(state, Array.isArray(settings.contents) && settings.contents.length === 0) };
 		}
-		const auto = Math.floor(Date.now() / this.slideMillis(settings)) % pages.length;
-		if (action.isDial()) {
-			const dial = this.dials.get(action.id);
-			const held = dial && (!this.rotates || Date.now() - dial.turned < HOLD_MILLIS);
-			const index = held ? ((dial.pick % pages.length) + pages.length) % pages.length
-				: this.rotates ? auto : Math.max(0, this.chosen(pages, settings));
-			return { page: pages[index]!, steps: { index, count: pages.length } };
+		if (pages.length === 1) {
+			return { page: pages[0]! };
 		}
-		if (this.rotates) {
-			return { page: pages[auto]!, steps: { index: auto, count: pages.length }, frame: pages.length > 1 ? worst(pages) : undefined };
+		let index = Math.floor(Date.now() / this.seconds(settings)) % pages.length;
+		const dial = action.isDial() ? this.dials.get(action.id) : undefined;
+		if (dial && Date.now() - dial.turned < HOLD_MILLIS) {
+			index = ((dial.pick % pages.length) + pages.length) % pages.length;
 		}
-		const index = this.chosen(pages, settings);
-		return index < 0 ? { page: this.empty(state, settings) } : { page: pages[index]! };
+		const steps = { index, count: pages.length };
+		return { page: pages[index]!, steps, frame: action.isKey() ? worst(pages) : undefined };
 	}
 
-	protected override async draw(action: Action<S>, settings: S): Promise<void> {
+	protected override async draw(action: Action<CardSettings>, settings: CardSettings): Promise<void> {
 		const status = this.statusTile();
 		const state = connection.state;
 		let card: Card;
@@ -110,27 +149,31 @@ abstract class CardAction<S extends JsonObject = JsonObject> extends MRadminActi
 		}
 	}
 
-	protected override async pressed(action: Action<S>, state: DeckState, settings: S): Promise<void> {
-		await this.use(action, state, settings, this.current(action, state, settings).page);
+	protected override async pressed(action: Action<CardSettings>, state: DeckState, settings: CardSettings): Promise<void> {
+		await this.use(action, state, this.current(action, state, settings).page);
+	}
+
+	/** The settings window gets the contents to choose from and which ones count as chosen when nothing is set. */
+	protected override options(state: DeckState | null): JsonValue {
+		return { contents: this.choices(state), defaults: this.defaults(state) };
 	}
 
 	// ------------------------------------------------------------- events
 
-	override async onWillAppear(ev: WillAppearEvent<S>): Promise<void> {
+	override async onWillAppear(ev: WillAppearEvent<CardSettings>): Promise<void> {
 		if (ev.action.isDial()) {
 			await ev.action.setFeedbackLayout("layouts/dial.json");
 		}
 		await super.onWillAppear(ev);
-		if (this.rotates && !this.timer) {
-			this.timer = setInterval(() => {
-				for (const { action, settings } of this.shown.values()) {
-					void this.draw(action, settings);
-				}
-			}, 1_000);
-		}
+		// redrawn every second: pages change, countdowns run
+		this.timer ??= setInterval(() => {
+			for (const { action, settings } of this.shown.values()) {
+				void this.draw(action, settings);
+			}
+		}, 1_000);
 	}
 
-	override onWillDisappear(ev: WillDisappearEvent<S>): void {
+	override onWillDisappear(ev: WillDisappearEvent<CardSettings>): void {
 		super.onWillDisappear(ev);
 		this.dials.delete(ev.action.id);
 		if (this.shown.size === 0 && this.timer) {
@@ -139,19 +182,18 @@ abstract class CardAction<S extends JsonObject = JsonObject> extends MRadminActi
 		}
 	}
 
-	override async onDialRotate(ev: DialRotateEvent<S>): Promise<void> {
-		const state = connection.state;
-		if (!state || connection.status !== "ok") {
+	override async onDialRotate(ev: DialRotateEvent<CardSettings>): Promise<void> {
+		if (!connection.state || connection.status !== "ok") {
 			return;
 		}
 		const dial = this.dials.get(ev.action.id);
-		const start = dial && (!this.rotates || Date.now() - dial.turned < HOLD_MILLIS) ? dial.pick
-			: this.rotates ? Math.floor(Date.now() / this.slideMillis(ev.payload.settings)) : Math.max(0, this.chosen(this.pages(state, ev.payload.settings), ev.payload.settings));
+		const start = dial && Date.now() - dial.turned < HOLD_MILLIS ? dial.pick
+			: Math.floor(Date.now() / this.seconds(ev.payload.settings));
 		this.dials.set(ev.action.id, { pick: start + ev.payload.ticks, turned: Date.now() });
 		await this.draw(ev.action, ev.payload.settings);
 	}
 
-	private async dialPressed(action: Action<S>, settings: S): Promise<void> {
+	private async dialPressed(action: Action<CardSettings>, settings: CardSettings): Promise<void> {
 		const state = connection.state;
 		if (connection.status === "ok" && state) {
 			await this.pressed(action, state, settings);
@@ -162,11 +204,11 @@ abstract class CardAction<S extends JsonObject = JsonObject> extends MRadminActi
 		}
 	}
 
-	override async onDialDown(ev: DialDownEvent<S>): Promise<void> {
+	override async onDialDown(ev: DialDownEvent<CardSettings>): Promise<void> {
 		await this.dialPressed(ev.action, ev.payload.settings);
 	}
 
-	override async onTouchTap(ev: TouchTapEvent<S>): Promise<void> {
+	override async onTouchTap(ev: TouchTapEvent<CardSettings>): Promise<void> {
 		await this.dialPressed(ev.action, ev.payload.settings);
 	}
 }
@@ -187,46 +229,38 @@ function dayClock(at: number): string {
 
 const HOUR = 3_600_000;
 
-/** What the server card can show, in this order (all by default). */
-const SERVER_PAGES = ["alerts", "maintenance", "players", "tps", "restart", "inbox"];
-
-type ServerSettings = { pages?: string[]; seconds?: string };
+/** What the server card can show, in its natural order. */
+const SERVER_CONTENTS = ["alerts", "maintenance", "players", "tps", "restart", "inbox"] as const;
 
 /**
- * Server: goes through what the player chose in its settings (default all) - warnings (each its own page, first), an
- * announced maintenance, players online, TPS, the next restart, unread notifications - at the chosen pace; while a
- * maintenance runs it shows only that (if maintenance is chosen). One page chosen = a fixed card.
+ * Server: warnings (each its own page, always first), an announced maintenance, players online, TPS, the next restart,
+ * unread notifications - whatever the player chose (default all); a running maintenance replaces everything else.
  */
 @action({ UUID: "at.marcelr.mradmin.server" })
-export class ServerCard extends CardAction<ServerSettings> {
-	protected override rotates = true;
-
-	protected override slideMillis(settings: ServerSettings): number {
-		const seconds = Number(settings.seconds);
-		return Number.isFinite(seconds) && seconds >= 2 ? seconds * 1000 : SLIDE_MILLIS;
-	}
-
-	protected override pages(state: DeckState, settings: ServerSettings): Page[] {
-		const shown = new Set(Array.isArray(settings.pages) ? settings.pages : SERVER_PAGES);
+export class ServerCard extends CardAction {
+	protected override items(state: DeckState): Page[] {
 		const now = connection.now();
-		const maintenance = shown.has("maintenance") ? state.maintenance : undefined;
+		const pages: Page[] = [];
+		for (const alert of state.alerts ?? []) {
+			pages.push({ id: "alerts", first: true, icon: "alert", label: t("card.alert"), value: alert.title,
+				tone: alert.critical ? "bad" : "warn", page: "/news" });
+		}
+		const maintenance = state.maintenance;
 		if (maintenance?.phase === "active") {
-			return [{
+			pages.push({
+				id: "maintenance",
+				exclusive: true,
 				icon: "tool",
 				label: t("card.maintenance"),
 				value: maintenance.end ? countdown(maintenance.end - now) : t("card.maintenanceOn"),
 				sub: maintenance.end ? t("card.until", { time: clock(maintenance.end) }) : maintenance.title || t("card.openEnd"),
 				tone: "warn",
 				page: "/news",
-			}];
-		}
-		const pages: Page[] = [];
-		for (const alert of shown.has("alerts") ? state.alerts ?? [] : []) {
-			pages.push({ icon: "alert", label: t("card.alert"), value: alert.title, tone: alert.critical ? "bad" : "warn", page: "/news" });
-		}
-		if (maintenance && (maintenance.phase === "upcoming" || maintenance.phase === "planned") && maintenance.start) {
+			});
+		} else if (maintenance && (maintenance.phase === "upcoming" || maintenance.phase === "planned") && maintenance.start) {
 			const left = maintenance.start - now;
 			pages.push({
+				id: "maintenance",
 				icon: "tool",
 				label: t("card.maintenance"),
 				value: left < 24 * HOUR ? countdown(left) : dayClock(maintenance.start),
@@ -236,32 +270,34 @@ export class ServerCard extends CardAction<ServerSettings> {
 			});
 		}
 		const server = state.server;
-		if (server && shown.has("players")) {
-			pages.push({ icon: "users", label: t("card.players"), value: String(server.online), unit: `/ ${server.max}`, sub: t("card.online"),
-				tone: server.online > 0 ? "good" : "off" });
+		if (server) {
+			pages.push({ id: "players", icon: "users", label: t("card.players"), value: String(server.online), unit: `/ ${server.max}`,
+				sub: t("card.online"), tone: server.online > 0 ? "good" : "off" });
 		}
-		if (server?.tps !== undefined && shown.has("tps")) {
+		if (server?.tps !== undefined) {
 			const tps = server.tps;
-			pages.push({ icon: "pulse", label: "TPS", value: decimal(tps, lang()),
+			pages.push({ id: "tps", icon: "pulse", label: "TPS", value: decimal(tps, lang()),
 				sub: t(tps < 15 ? "card.lagging" : tps < 18 ? "card.strained" : "card.smooth"),
 				tone: tps < 15 ? "bad" : tps < 18 ? "warn" : "good" });
 		}
 		const restart = state.restart;
-		if (restart && shown.has("restart")) {
+		if (restart) {
 			const left = restart.at - now;
 			pages.push({
+				id: "restart",
 				icon: "power",
 				label: t(restart.restart ? "card.restart" : "card.stop"),
 				value: restart.countdown || left < HOUR ? countdown(left) : left < 24 * HOUR ? clock(restart.at) : dayClock(restart.at),
 				sub: restart.countdown ? t("card.countdownRuns") : left < HOUR ? t("card.at", { time: clock(restart.at) }) : t("card.planned"),
 				tone: restart.countdown ? "warn" : "info",
 			});
-		} else if (shown.has("restart")) {
-			pages.push({ icon: "power", label: t("card.restart"), value: "–", sub: t("card.noRestart"), tone: "off" });
+		} else {
+			pages.push({ id: "restart", icon: "power", label: t("card.restart"), value: "–", sub: t("card.noRestart"), tone: "off" });
 		}
 		const inbox = state.inbox;
-		if (inbox && shown.has("inbox")) {
+		if (inbox) {
 			pages.push({
+				id: "inbox",
 				icon: "mail",
 				label: t("card.inbox"),
 				value: String(inbox.unread),
@@ -272,56 +308,62 @@ export class ServerCard extends CardAction<ServerSettings> {
 		return pages;
 	}
 
-	protected override empty(_state: DeckState, settings: ServerSettings): Page {
-		const nothing = Array.isArray(settings.pages) && settings.pages.length === 0;
-		return { icon: "server", label: t("server.title"), value: "–", sub: t(nothing ? "card.choose" : "card.quiet"), tone: "off" };
+	protected override choices(): Choice[] {
+		return SERVER_CONTENTS.map((id) => ({ value: id, label: t(`content.${id}`) }));
+	}
+
+	protected override defaults(): string[] {
+		return [...SERVER_CONTENTS];
+	}
+
+	protected override empty(_state: DeckState, chosenNothing: boolean): Page {
+		return { id: "", icon: "server", label: t(chosenNothing ? "card.choose" : "server.title"), value: "–", sub: t(chosenNothing ? "card.choose" : "card.quiet"), tone: "off" };
 	}
 }
 
 // ------------------------------------------------------------------ chunk loader
 
-type LoaderSettings = { tile?: string };
-
 const loaders = (state: DeckState | null): DeckTile[] => (state?.tiles ?? []).filter((tile) => tile.kind === "chunkloader");
 
 /**
- * Chunk loader: one of the player's loaders, own or invited to (MRchunks through MRadmin) - a press switches it on or
- * off. The key shows the one chosen in its settings; on a dial, turning goes through all of them.
+ * Chunk loaders: one or more of the player's loaders, own or invited to (MRchunks through MRadmin) - a press switches
+ * the one shown on or off. Default: the first loader.
  */
 @action({ UUID: "at.marcelr.mradmin.chunkloader" })
-export class ChunkloaderCard extends CardAction<LoaderSettings> {
-	protected override pages(state: DeckState): Page[] {
+export class ChunkloaderCard extends CardAction {
+	protected override items(state: DeckState): Page[] {
 		const control = this.mayControl(state);
 		return loaders(state).map((tile) => ({
+			id: tile.id,
 			icon: "grid",
 			label: tile.title,
 			value: tile.value,
 			sub: tile.pressable && !control ? t("viewOnly") : tile.detail,
 			tone: tone(tile.tone),
-			page: tile.id,
 		}));
 	}
 
-	protected override empty(state: DeckState, settings: LoaderSettings): Page {
-		return { icon: "grid", label: "Chunkloader", value: "–",
-			sub: settings.tile && loaders(state).length > 0 ? t("tile.none") : t("dial.noLoaders"), tone: "off" };
+	protected override choices(state: DeckState | null): Choice[] {
+		return loaders(state).map((tile) => ({ value: tile.id, label: `${tile.title} (${tile.detail})` }));
 	}
 
-	protected override chosen(pages: Page[], settings: LoaderSettings): number {
-		return settings.tile ? pages.findIndex((page) => `mrchunks/${page.page}` === settings.tile || page.page === settings.tile) : 0;
+	protected override defaults(state: DeckState | null): string[] {
+		const first = loaders(state)[0];
+		return first ? [first.id] : [];
 	}
 
-	protected override async use(action: Action<LoaderSettings>, state: DeckState, _settings: LoaderSettings, page: Page | undefined): Promise<void> {
-		const tile = loaders(state).find((t) => t.id === page?.page);
+	protected override empty(state: DeckState, chosenNothing: boolean): Page {
+		return { id: "", icon: "grid", label: chosenNothing ? t("card.choose") : "Chunkloader", value: "–",
+			sub: chosenNothing ? t("card.choose") : loaders(state).length > 0 ? t("tile.none") : t("dial.noLoaders"), tone: "off" };
+	}
+
+	protected override async use(action: Action<CardSettings>, state: DeckState, page: Page | undefined): Promise<void> {
+		const tile = loaders(state).find((t) => t.id === page?.id);
 		if (!tile || !tile.pressable || !this.mayControl(state)) {
 			await this.refuse(action);
 			return;
 		}
 		await this.act(action, { action: "module", module: tile.module, tile: tile.id });
-	}
-
-	protected override options(state: DeckState | null): JsonValue {
-		return { tiles: loaders(state).map((tile) => ({ value: `${tile.module}/${tile.id}`, label: tile.title })) };
 	}
 }
 
@@ -347,28 +389,27 @@ const STATS: Record<string, { de: string; en: string }> = {
 
 const statName = (key: string) => STATS[key]?.[lang()] ?? key;
 
-type StatSettings = { stat?: string };
-
-/** One of the own game statistics (chosen in the settings of the key); on a dial, turning goes through all of them. */
+/** Game statistics: one or more of the player's own (default the play time), big numbers rounded. */
 @action({ UUID: "at.marcelr.mradmin.stats" })
-export class StatsCard extends CardAction<StatSettings> {
-	protected override pages(state: DeckState): Page[] {
+export class StatsCard extends CardAction {
+	protected override items(state: DeckState): Page[] {
 		return (state.stats ?? []).map((stat) => {
 			const { value, unit } = compact(stat.value, lang());
-			return { icon: "chart", label: statName(stat.key), value, unit: unit || undefined, sub: t("stats.title"), tone: "info", page: "/stats" };
+			return { id: stat.key, icon: "chart", label: statName(stat.key), value, unit: unit || undefined, sub: t("stats.title"),
+				tone: "info", page: "/stats" };
 		});
 	}
 
-	protected override empty(): Page {
-		return { icon: "chart", label: t("stats.title"), value: "–", tone: "off", page: "/stats" };
+	protected override choices(state: DeckState | null): Choice[] {
+		return (state?.stats ?? []).map((s) => ({ value: s.key, label: statName(s.key) }));
 	}
 
-	protected override chosen(_pages: Page[], settings: StatSettings): number {
-		const key = settings.stat ?? "play-time";
-		return Math.max(0, (connection.state?.stats ?? []).findIndex((stat) => stat.key === key));
+	protected override defaults(): string[] {
+		return ["play-time"];
 	}
 
-	protected override options(state: DeckState | null): JsonValue {
-		return { stats: (state?.stats ?? []).map((s) => ({ value: s.key, label: statName(s.key) })) };
+	protected override empty(_state: DeckState, chosenNothing: boolean): Page {
+		return { id: "", icon: "chart", label: t(chosenNothing ? "card.choose" : "stats.title"), value: "–", sub: chosenNothing ? t("card.choose") : undefined,
+			tone: "off", page: "/stats" };
 	}
 }
