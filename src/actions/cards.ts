@@ -10,7 +10,7 @@ import streamDeck, {
 import type { JsonObject, JsonValue } from "@elgato/utils";
 import { type Card, cardDial, cardKey, type Steps } from "../lib/card";
 import { connection, type DeckState, type DeckTile } from "../lib/connection";
-import { countdown, decimal } from "../lib/format";
+import { compact, countdown, decimal } from "../lib/format";
 import { lang, t } from "../lib/i18n";
 import { type Tile, type Tone, tone } from "../lib/render";
 import { MRadminAction } from "./base";
@@ -353,8 +353,10 @@ type StatSettings = { stat?: string };
 @action({ UUID: "at.marcelr.mradmin.stats" })
 export class StatsCard extends CardAction<StatSettings> {
 	protected override pages(state: DeckState): Page[] {
-		return (state.stats ?? []).map((stat) => ({ icon: "chart", label: statName(stat.key), value: stat.value,
-			sub: t("stats.title"), tone: "info", page: "/stats" }));
+		return (state.stats ?? []).map((stat) => {
+			const { value, unit } = compact(stat.value, lang());
+			return { icon: "chart", label: statName(stat.key), value, unit: unit || undefined, sub: t("stats.title"), tone: "info", page: "/stats" };
+		});
 	}
 
 	protected override empty(): Page {

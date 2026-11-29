@@ -8,7 +8,7 @@ Jede Kachel zeigt oben ein Symbol im farbigen Kreis, in der Mitte groß den Wert
 |---|---|---|
 | **Server** | wechselt alle 5 Sekunden zwischen den Seiten unten | öffnet die passende Seite der Weboberfläche |
 | **Chunkloader** | Name, Zustand (an, aus, gesperrt …) und Größe eines deiner Chunkloader - eigener oder einer, zu dem du eingeladen bist | **schaltet ihn an oder aus** (nur wenn das Stream Deck [schalten darf](verbinden.md#nur-anzeigen-oder-auch-schalten)) |
-| **Statistik** | eine deiner Spielstatistiken | Statistik-Seite |
+| **Statistik** | eine deiner Spielstatistiken - große Zahlen gerundet: ab 10.000 „12,3 Tsd.“, ab einer Million „1,23 Mio.“ | Statistik-Seite |
 
 > [!TIP]
 > Welcher Chunkloader bzw. welche Statistik: in den Einstellungen der Taste wählen. Ohne Auswahl nimmt die Taste den ersten Chunkloader bzw. die Spielzeit.

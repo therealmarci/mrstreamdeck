@@ -8,7 +8,7 @@ Every card shows a symbol in a coloured circle at the top, the value large in th
 |---|---|---|
 | **Server** | changes every 5 seconds between the pages below | opens the matching page of the web interface |
 | **Chunk loader** | name, state (on, off, locked …) and size of one of your chunk loaders - your own or one you are invited to | **switches it on or off** (only if the Stream Deck [may switch](verbinden.md#view-only-or-also-switch)) |
-| **Statistics** | one of your game statistics | statistics page |
+| **Statistics** | one of your game statistics - big numbers rounded: from 10,000 "12.3k", from a million "1.23M" | statistics page |
 
 > [!TIP]
 > Which chunk loader or which statistic: choose it in the settings of the key. Without a choice the key takes the first chunk loader or the play time.

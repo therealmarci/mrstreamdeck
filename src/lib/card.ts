@@ -188,7 +188,7 @@ export function cardDial(card: Card, steps?: Steps): string {
 	const paging = steps !== undefined && steps.count > 1;
 	const textWidth = Math.max(valueWidth(value), lines ? 0 : measure(label, 15));
 	const left = Math.max(8, (200 - (2 * r + gap + textWidth)) / 2);
-	const cy = paging ? 44 : 50;
+	const cy = 44; // the same height with and without page dots, so dials side by side line up
 	const textX = left + 2 * r + gap;
 	const parts = [
 		`<rect width="200" height="100" fill="${flash ? color : COLORS.background}"/>`,
