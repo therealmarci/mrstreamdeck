@@ -1,36 +1,51 @@
 /**
- * The player cards (server, chunk loader, statistics): made to be read on the real device - a small key is shown at
- * 72 pixels, so only three things with big type: a label with symbol at the top, the value large in the middle (long
- * texts wrap into two lines), one short line below. At the bottom a bar in the colour of the state; a card that goes
- * through several pages shows them as segments there (the current one bright).
- * The same card is drawn for a key (144 x 144) and for the touch strip of a dial on the Stream Deck + (200 x 100).
+ * The player cards (server, chunk loader, statistics) in design B "centred with symbol" - made to be read at the real
+ * size of a key (72 px on a Stream Deck MK.2): the symbol in a tinted circle at the top, the value as the hero in the
+ * middle (a unit like "min" small next to it), the label below, the state as a short bar - or, when the card goes
+ * through several pages, as dots. Type comes in fixed steps (never squeezed to fit); long texts wrap into two lines.
+ * The same card is drawn for a key (144 x 144) and, laid out side by side, for the touch strip of a dial (200 x 100).
  */
-import { COLORS, escape, fit, FONT, ICONS, type Icon, type Tone } from "./render";
+import { COLORS, escape, FONT, ICONS, type Icon, measure as rough, type Tone } from "./render";
 
 export type Card = {
 	icon: Icon;
 	label: string;
 	value: string;
+	/** small next to the value ("min", "/ 20") - found by itself for "12 min", "45 s", "36,5 h" */
+	unit?: string;
+	/** a second line, only shown on the wider dial strip */
 	sub?: string;
 	tone: Tone;
 	/** the whole card lights up (second press asked) */
 	flash?: boolean;
 };
 
-/** Where in a row of pages the card is (segments in the bar). */
+/** Where in a row of pages the card is (dots instead of the bar). */
 export type Steps = { index: number; count: number };
 
-/** Brighter than "muted" of the keys - small grey text is hard to read on the device. */
-const LABEL = "#b8c0cd";
+const SOFT = "#c4cbd6";
 
-/** Splits a text into lines of at most {@code width} pixels at that size (words kept whole where possible). */
-function wrap(text: string, size: number, width: number, lines: number): string[] | null {
-	const words = text.split(/\s+/).filter(Boolean);
+/** Width of a text at weight 500-600: the rough measure of the keys is made for extra bold and runs about 15 % wide. */
+function measure(text: string, size: number, bold = false): number {
+	return rough(text, size, bold) * 0.86;
+}
+
+/** Value and unit: an explicit unit, or a trailing time unit split off ("12 min" -> "12" + "min"). */
+function split(card: Card): { value: string; unit: string } {
+	if (card.unit) {
+		return { value: card.value, unit: card.unit };
+	}
+	const m = /^(.+?) (s|min|h)$/.exec(card.value);
+	return m ? { value: m[1]!, unit: m[2]! } : { value: card.value, unit: "" };
+}
+
+/** Greedy lines of a text at one size, words kept whole (a single word wider than the line stays as it is). */
+function lines(text: string, size: number, width: number): string[] {
 	const out: string[] = [];
 	let line = "";
-	for (const word of words) {
+	for (const word of text.split(/\s+/).filter(Boolean)) {
 		const next = line ? `${line} ${word}` : word;
-		if (fit(next, size, size, width, true).text === next) {
+		if (measure(next, size, true) <= width) {
 			line = next;
 		} else {
 			if (line) out.push(line);
@@ -38,101 +53,120 @@ function wrap(text: string, size: number, width: number, lines: number): string[
 		}
 	}
 	if (line) out.push(line);
-	return out.length <= lines && out.every((l) => fit(l, size, size, width, true).text === l) ? out : null;
+	return out;
 }
 
-/** The value: one line as big as fits, else two lines, else two lines cut with "…". */
-function valueLines(text: string, max: number, minOne: number, minTwo: number, width: number): { lines: string[]; size: number } {
-	const one = fit(text, max, minOne, width, true);
-	if (one.text === text) {
-		return { lines: [text], size: one.size };
-	}
-	for (let size = minOne - 2; size >= minTwo; size--) {
-		const lines = wrap(text, size, width, 2);
-		if (lines) {
-			return { lines, size };
+/** The lines if they fit in at most {@code max} lines and none is too wide, else null. */
+function wrap(text: string, size: number, width: number, max: number): string[] | null {
+	const out = lines(text, size, width);
+	return out.length <= max && out.every((l) => measure(l, size, true) <= width) ? out : null;
+}
+
+type Value = { kind: "one"; value: string; unit: string; size: number } | { kind: "lines"; lines: string[]; size: number };
+
+/** The value in the first size step that fits; else wrapped into two lines; else two lines cut with "…". */
+function layoutValue(card: Card, steps: number[], lineSteps: number[], width: number): Value {
+	const { value, unit } = split(card);
+	for (const size of steps) {
+		const unitSize = Math.round(size * 0.45);
+		const w = measure(value, size, true) + (unit ? measure(" " + unit, unitSize) : 0);
+		if (w <= width) {
+			return { kind: "one", value, unit, size };
 		}
 	}
-	const first = wrap(text, minTwo, width, 99) ?? [text];
-	const rest = first.slice(1).join(" ");
-	return { lines: [first[0]!, fit(rest, minTwo, minTwo, width, true).text], size: minTwo };
-}
-
-/** The bar at the bottom: one block, or segments (current bright), or with many pages a moving piece on a track. */
-function bar(x: number, y: number, w: number, h: number, color: string, steps?: Steps): string {
-	if (!steps || steps.count <= 1) {
-		return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}"/>`;
+	const text = unit ? `${value} ${unit}` : value;
+	for (const size of lineSteps) {
+		const lines = wrap(text, size, width, 2);
+		if (lines) {
+			return { kind: "lines", lines, size };
+		}
 	}
-	if (steps.count > 8) {
-		const piece = Math.max(h * 2, w / steps.count);
-		const at = x + ((w - piece) * steps.index) / (steps.count - 1);
-		return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}" opacity="0.25"/>`
-			+ `<rect x="${at.toFixed(1)}" y="${y}" width="${piece.toFixed(1)}" height="${h}" fill="${color}"/>`;
+	const size = lineSteps[lineSteps.length - 1]!;
+	const all = lines(text, size, width);
+	const cut = (t: string) => (measure(t, size, true) <= width ? t : shorten(t, size, width));
+	return { kind: "lines", lines: all.length <= 1 ? [cut(text)] : [cut(all[0]!), cut(all.slice(1).join(" "))], size };
+}
+
+/** A text cut with "…" until it fits. */
+function shorten(text: string, size: number, width: number): string {
+	let cut = text;
+	while (cut.length > 1 && measure(cut + "…", size, true) > width) {
+		cut = cut.slice(0, -1);
 	}
-	const gap = 4;
-	const seg = (w - gap * (steps.count - 1)) / steps.count;
-	return Array.from({ length: steps.count }, (_, i) =>
-		`<rect x="${(x + i * (seg + gap)).toFixed(1)}" y="${y}" width="${seg.toFixed(1)}" height="${h}" fill="${color}" opacity="${i === steps.index ? 1 : 0.25}"/>`).join("");
+	return cut.trimEnd() + "…";
 }
 
-type Layout = {
-	w: number; h: number;
-	icon: { x: number; y: number; scale: number };
-	label: { x: number; y: number; max: number; min: number; width: number };
-	value: { center: number; centerWithSub: number; max: number; minOne: number; minTwo: number; width: number };
-	sub: { y: number; max: number; min: number; width: number };
-	bar: { x: number; y: number; w: number; h: number };
-};
-
-const KEY: Layout = {
-	w: 144, h: 144,
-	icon: { x: 11, y: 11, scale: 1.1 },
-	label: { x: 44, y: 33, max: 24, min: 17, width: 92 },
-	value: { center: 86, centerWithSub: 74, max: 52, minOne: 28, minTwo: 20, width: 130 },
-	sub: { y: 122, max: 20, min: 15, width: 132 },
-	bar: { x: 0, y: 132, w: 144, h: 12 },
-};
-
-const DIAL: Layout = {
-	w: 200, h: 100,
-	icon: { x: 8, y: 6, scale: 0.85 },
-	label: { x: 34, y: 22, max: 18, min: 13, width: 158 },
-	value: { center: 58, centerWithSub: 49, max: 34, minOne: 22, minTwo: 15, width: 188 },
-	sub: { y: 83, max: 15, min: 11, width: 188 },
-	bar: { x: 0, y: 94, w: 200, h: 6 },
-};
-
-function draw(card: Card, steps: Steps | undefined, l: Layout): string {
-	const color = COLORS[card.tone];
-	const ink = card.flash ? COLORS.background : COLORS.text;
-	const soft = card.flash ? COLORS.background : LABEL;
-	const label = fit(card.label, l.label.max, l.label.min, l.label.width, true);
-	const value = valueLines(card.value, l.value.max, l.value.minOne, l.value.minTwo, l.value.width);
-	const sub = card.sub ? fit(card.sub, l.sub.max, l.sub.min, l.sub.width) : null;
-	const center = sub ? l.value.centerWithSub : l.value.center;
-	const lineHeight = value.size * 1.08;
-	const firstBaseline = center - ((value.lines.length - 1) * lineHeight) / 2 + value.size * 0.35;
-	const parts = [
-		`<svg xmlns="http://www.w3.org/2000/svg" width="${l.w}" height="${l.h}" viewBox="0 0 ${l.w} ${l.h}">`,
-		`<rect width="${l.w}" height="${l.h}" fill="${card.flash ? color : COLORS.background}"/>`,
-		card.flash ? "" : `<rect width="${l.w}" height="${l.h}" fill="${color}" opacity="0.08"/>`,
-		`<g transform="translate(${l.icon.x} ${l.icon.y}) scale(${l.icon.scale})" fill="none" stroke="${card.flash ? COLORS.background : color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[card.icon]}"/></g>`,
-		`<text x="${l.label.x}" y="${l.label.y}" font-family="${FONT}" font-size="${label.size}" font-weight="700" fill="${soft}">${escape(label.text)}</text>`,
-		...value.lines.map((line, i) =>
-			`<text x="${l.w / 2}" y="${(firstBaseline + i * lineHeight).toFixed(1)}" text-anchor="middle" font-family="${FONT}" font-size="${value.size}" font-weight="800" fill="${ink}">${escape(line)}</text>`),
-		sub ? `<text x="${l.w / 2}" y="${l.sub.y}" text-anchor="middle" font-family="${FONT}" font-size="${sub.size}" font-weight="600" fill="${soft}">${escape(sub.text)}</text>` : "",
-		card.flash ? "" : bar(l.bar.x, l.bar.y, l.bar.w, l.bar.h, color, steps),
-		`</svg>`,
-	];
-	return "data:image/svg+xml;charset=utf8," + encodeURIComponent(parts.join(""));
+/** The value as SVG text: one line (unit as a smaller tspan) or up to two centred lines. */
+function valueSvg(v: Value, x: number, center: number, anchor: "middle" | "start", ink: string, soft: string): string {
+	if (v.kind === "one") {
+		const unit = v.unit
+			? `<tspan font-size="${Math.round(v.size * 0.45)}" font-weight="500" fill="${soft}" dx="${Math.round(v.size * 0.12)}">${escape(v.unit)}</tspan>`
+			: "";
+		return `<text x="${x}" y="${(center + v.size * 0.35).toFixed(1)}" text-anchor="${anchor}" font-family="${FONT}" font-size="${v.size}" font-weight="600" fill="${ink}">${escape(v.value)}${unit}</text>`;
+	}
+	const lh = v.size * 1.18;
+	const first = center - ((v.lines.length - 1) * lh) / 2 + v.size * 0.35;
+	return v.lines.map((line, i) =>
+		`<text x="${x}" y="${(first + i * lh).toFixed(1)}" text-anchor="${anchor}" font-family="${FONT}" font-size="${v.size}" font-weight="600" fill="${ink}">${escape(line)}</text>`).join("");
 }
 
-/** The card on a key. */
+/** Page dots (current one larger, in the colour of the state). */
+function dots(steps: Steps, cx: number, y: number, color: string): string {
+	const count = Math.min(steps.count, 8);
+	const index = steps.count > 8 ? Math.round((steps.index / (steps.count - 1)) * (count - 1)) : steps.index;
+	return Array.from({ length: count }, (_, i) =>
+		`<circle cx="${(cx - (count - 1) * 5 + i * 10).toFixed(1)}" cy="${y}" r="${i === index ? 3.2 : 2.3}" fill="${i === index ? color : COLORS.off}"/>`).join("");
+}
+
+function symbol(icon: Icon, cx: number, cy: number, r: number, color: string, flash: boolean): string {
+	const size = r * 1.3;
+	return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${flash ? COLORS.background : color}" opacity="${flash ? 0.25 : 0.16}"/>`
+		+ `<g transform="translate(${(cx - size / 2).toFixed(1)} ${(cy - size / 2).toFixed(1)}) scale(${(size / 24).toFixed(3)})" fill="none" stroke="${flash ? COLORS.background : color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[icon]}"/></g>`;
+}
+
+function svg(w: number, h: number, body: string[]): string {
+	return "data:image/svg+xml;charset=utf8," + encodeURIComponent(
+		`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body.join("")}</svg>`);
+}
+
+/** The card on a key (144 x 144). */
 export function cardKey(card: Card, steps?: Steps): string {
-	return draw(card, steps, KEY);
+	const color = COLORS[card.tone];
+	const flash = card.flash === true;
+	const ink = flash ? COLORS.background : COLORS.text;
+	const soft = flash ? COLORS.background : COLORS.muted;
+	const value = layoutValue(card, [44, 36, 30], [20, 17], 128);
+	const label = card.label;
+	const labelText = measure(label, 15) <= 128 ? label : shorten(label, 15, 128);
+	const lines = value.kind === "lines";
+	const parts = [
+		`<rect width="144" height="144" fill="${flash ? color : COLORS.background}"/>`,
+		symbol(card.icon, 72, 30, 17, color, flash),
+		valueSvg(value, 72, lines ? 88 : 82, "middle", ink, flash ? COLORS.background : SOFT),
+		lines ? "" : `<text x="72" y="120" text-anchor="middle" font-family="${FONT}" font-size="15" font-weight="500" fill="${soft}">${escape(labelText)}</text>`,
+		steps && steps.count > 1 ? dots(steps, 72, 136, flash ? COLORS.background : color)
+			: `<rect x="48" y="134" width="48" height="4" rx="2" fill="${flash ? COLORS.background : color}"/>`,
+	];
+	return svg(144, 144, parts);
 }
 
-/** The card on the touch strip of a dial. */
+/** The card on the touch strip of a dial (200 x 100): symbol left, value and caption beside it. */
 export function cardDial(card: Card, steps?: Steps): string {
-	return draw(card, steps, DIAL);
+	const color = COLORS[card.tone];
+	const flash = card.flash === true;
+	const ink = flash ? COLORS.background : COLORS.text;
+	const soft = flash ? COLORS.background : COLORS.muted;
+	const value = layoutValue(card, [34, 28, 24], [17, 15], 128);
+	const captionFull = [card.label, card.sub].filter(Boolean).join(" · ");
+	const caption = measure(captionFull, 13) <= 128 ? captionFull : shorten(captionFull, 13, 128);
+	const lines = value.kind === "lines";
+	const parts = [
+		`<rect width="200" height="100" fill="${flash ? color : COLORS.background}"/>`,
+		symbol(card.icon, 32, 46, 20, color, flash),
+		valueSvg(value, 64, lines ? 46 : 42, "start", ink, flash ? COLORS.background : SOFT),
+		lines ? "" : `<text x="64" y="72" font-family="${FONT}" font-size="13" font-weight="500" fill="${soft}">${escape(caption)}</text>`,
+		steps && steps.count > 1 ? dots(steps, 128, 90, flash ? COLORS.background : color)
+			: `<rect x="64" y="86" width="40" height="3" rx="1.5" fill="${flash ? COLORS.background : color}"/>`,
+	];
+	return svg(200, 100, parts);
 }

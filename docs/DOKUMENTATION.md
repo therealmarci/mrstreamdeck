@@ -8,7 +8,7 @@ MRstreamdeck ist ein Node.js-Plugin für die Stream-Deck-App (`@elgato/streamdec
 | `src/plugin.ts` | registriert alle Aktionen, verbindet mit der Stream-Deck-App |
 | `src/lib/connection.ts` | die Verbindung zu MRadmin: globale Einstellungen (`url`, `token`, `player`), Abfrage alle 3 s solange Tasten sichtbar, Verbinden mit Code/Schlüssel, Trennen, `press`, `open` |
 | `src/lib/render.ts` | zeichnet die Team-Tasten (144 px) und die Hinweise (Verbinden, Offline …) als SVG-data-URL im MRadmin-Look |
-| `src/lib/card.ts` | zeichnet die Spieler-Kacheln gut lesbar für Taste (144 px) und Drehregler-Display (200 × 100): Beschriftung, großer Wert (bricht um), eine Zeile, Zustandsbalken mit Segmenten für Seiten |
+| `src/lib/card.ts` | zeichnet die Spieler-Kacheln im Design „zentriert mit Symbol“ für Taste (144 px) und Drehregler-Display (200 × 100): Symbol im Kreis, Wert in festen Schriftstufen (Einheit als kleiner tspan, lange Texte zweizeilig), Beschriftung, Farbbalken bzw. Seitenpunkte |
 | `src/lib/i18n.ts`, `format.ts` | Texte DE/EN (nach der Sprache der App), Countdown und Zahlen |
 | `src/actions/base.ts` | `MRadminAction`: Zustände (Verbinden, Code, Offline …), Zeichnen, zweimal drücken (`confirm`), `act` (Druck an MRadmin mit ✓/⚠), Nachrichten des Einstellungsfensters |
 | `src/actions/*.ts` | `cards` (Spieler-Kacheln Server, Chunkloader, Statistik - je Taste **und** Drehregler über `CardAction`: Seiten, automatisches Blättern, Drehen), `tickets`, `team` (Leistung, Warnungen, Wartung, Warteraum, Staff-Chat, Admin-Modus, Neustart, Ankündigung), `plugins` (Team-Tasten der Module), `dials` (Team-Drehregler) |

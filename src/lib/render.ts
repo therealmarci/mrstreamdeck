@@ -59,9 +59,8 @@ export function escape(text: string): string {
 	return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
 }
 
-/** Cuts a text to fit (rough width per character at that size). */
 /** Rough width of a text in pixels (Segoe UI and similar; bold a little wider) - to fit it before drawing. */
-function measure(text: string, size: number, bold = false): number {
+export function measure(text: string, size: number, bold = false): number {
 	let units = 0;
 	for (const c of text) {
 		units += "iIl.,:;!|'1 ()[]·".includes(c) ? 0.3 : "mwMW%".includes(c) ? 0.88

@@ -230,7 +230,7 @@ export class ServerCard extends CardAction<ServerSettings> {
 		}
 		const server = state.server;
 		if (server && shown.has("players")) {
-			pages.push({ icon: "users", label: t("card.players"), value: `${server.online}/${server.max}`, sub: t("card.online"),
+			pages.push({ icon: "users", label: t("card.players"), value: String(server.online), unit: `/ ${server.max}`, sub: t("card.online"),
 				tone: server.online > 0 ? "good" : "off" });
 		}
 		if (server?.tps !== undefined && shown.has("tps")) {
@@ -346,8 +346,8 @@ type StatSettings = { stat?: string };
 @action({ UUID: "at.marcelr.mradmin.stats" })
 export class StatsCard extends CardAction<StatSettings> {
 	protected override pages(state: DeckState): Page[] {
-		return (state.stats ?? []).map((stat) => ({ icon: "chart", label: t("stats.title"), value: stat.value,
-			sub: statName(stat.key), tone: "info", page: "/stats" }));
+		return (state.stats ?? []).map((stat) => ({ icon: "chart", label: statName(stat.key), value: stat.value,
+			sub: t("stats.title"), tone: "info", page: "/stats" }));
 	}
 
 	protected override empty(): Page {
