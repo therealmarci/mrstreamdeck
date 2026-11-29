@@ -138,24 +138,55 @@ function frame(color: string): string {
 }
 
 /**
- * The card on a key (144 x 144). {@code frameTone} = the state of the frame when it should not follow the page shown
- * (a card going through pages keeps one frame colour instead of flickering with every page).
+ * A label in the first size step that fits - names players type themselves (chunk loaders, warnings) can be long;
+ * only below the smallest step is it cut with "…".
  */
-export function cardKey(card: Card, steps?: Steps, frameTone?: Tone): string {
+function fitLabel(text: string, steps: number[], width: number, twoLines: boolean): { lines: string[]; size: number } {
+	for (const size of steps) {
+		if (measure(text, size) <= width) {
+			return { lines: [text], size };
+		}
+	}
+	const size = steps[steps.length - 1]!;
+	if (twoLines) {
+		// room for a second line: break between words, cut only what is left after it
+		const all = lines(text, size, width);
+		if (all.length > 1) {
+			const second = all.slice(1).join(" ");
+			const cut = (t: string) => (measure(t, size) <= width ? t : shorten(t, size, width));
+			return { lines: [cut(all[0]!), cut(second)], size };
+		}
+	}
+	return { lines: [shorten(text, size, width)], size };
+}
+
+/** The label lines as SVG text. */
+function labelSvg(label: { lines: string[]; size: number }, x: number, y: number, anchor: "middle" | "start", fill: string): string {
+	const lh = label.size * 1.15;
+	return label.lines.map((line, i) =>
+		`<text x="${x.toFixed(1)}" y="${(y + i * lh).toFixed(1)}" text-anchor="${anchor}" font-family="${FONT}" font-size="${label.size}" font-weight="600" fill="${fill}">${escape(line)}</text>`).join("");
+}
+
+/**
+ * The card on a key (144 x 144). {@code ring} = the state of the frame, set by the card (the server card, for example,
+ * is blue in normal times whatever page it shows); without it the frame follows the page.
+ */
+export function cardKey(card: Card, steps?: Steps, ring?: Tone): string {
 	const color = COLORS[card.tone];
 	const flash = card.flash === true;
 	const ink = flash ? COLORS.background : COLORS.text;
 	const soft = flash ? COLORS.background : LABEL;
 	const value = layoutValue(card, [42, 34, 28], [19, 16], 116);
-	const labelText = measure(card.label, 19) <= 116 ? card.label : shorten(card.label, 19, 116);
 	const lines = value.kind === "lines";
 	const paging = steps !== undefined && steps.count > 1;
+	const label = fitLabel(card.label, [19, 16, 14], 116, !paging);
+	const twoLabels = label.lines.length > 1;
 	const parts = [
 		`<rect width="144" height="144" fill="${flash ? color : COLORS.background}"/>`,
-		flash ? "" : frame(COLORS[frameTone ?? card.tone]),
+		flash ? "" : frame(COLORS[ring ?? card.tone]),
 		symbol(card.icon, 72, 34, 16, color, flash),
-		valueSvg(value, 72, lines ? (paging ? 84 : 88) : (paging ? 72 : 78), "middle", ink, flash ? COLORS.background : SOFT),
-		lines ? "" : `<text x="72" y="${paging ? 112 : 116}" text-anchor="middle" font-family="${FONT}" font-size="19" font-weight="600" fill="${soft}">${escape(labelText)}</text>`,
+		valueSvg(value, 72, lines ? (paging ? 84 : 88) : paging ? 72 : twoLabels ? 70 : 78, "middle", ink, flash ? COLORS.background : SOFT),
+		lines ? "" : labelSvg(label, 72, paging ? 112 : twoLabels ? 104 : 116, "middle", soft),
 		paging ? dots(steps, 72, 126, flash ? COLORS.background : color) : "",
 	];
 	return svg(144, 144, parts);
@@ -170,33 +201,40 @@ function valueWidth(v: Value): number {
 	return measure(v.value, v.size, true) + unit;
 }
 
+/** The strip around the dials, slightly darker than their panels - so dials side by side stand apart without colour. */
+const STRIP = "#0d0f12";
+const PANEL = "#1a1e24";
+
 /**
- * The card on the touch strip of a dial (200 x 100): symbol and text as one group, centred in the strip. No frame -
- * the state is a ring around the symbol; only the label, no second line.
+ * The card on the touch strip of a dial (200 x 100): a quiet panel per dial (dials side by side stand apart), symbol
+ * and text as one group centred on it. No frame - the state is a ring around the symbol ({@code ring}, set by the
+ * card like the frame of a key); only the label, no second line.
  */
-export function cardDial(card: Card, steps?: Steps): string {
+export function cardDial(card: Card, steps?: Steps, ring?: Tone): string {
 	const color = COLORS[card.tone];
 	const flash = card.flash === true;
 	const ink = flash ? COLORS.background : COLORS.text;
 	const soft = flash ? COLORS.background : LABEL;
 	const r = 19;
 	const gap = 14;
-	const room = 200 - 16 - (2 * r + gap);
+	const room = 200 - 20 - (2 * r + gap);
 	const value = layoutValue(card, [32, 27, 23], [16, 14], room);
 	const lines = value.kind === "lines";
-	const label = measure(card.label, 15) <= room ? card.label : shorten(card.label, 15, room);
 	const paging = steps !== undefined && steps.count > 1;
-	const textWidth = Math.max(valueWidth(value), lines ? 0 : measure(label, 15));
-	const left = Math.max(8, (200 - (2 * r + gap + textWidth)) / 2);
+	const label = fitLabel(card.label, [15, 13, 12], room, !paging);
+	const twoLabels = label.lines.length > 1;
+	const textWidth = Math.max(valueWidth(value), lines ? 0 : Math.max(...label.lines.map((l) => measure(l, label.size))));
+	const left = Math.max(10, (200 - (2 * r + gap + textWidth)) / 2);
 	const cy = 44; // the same height with and without page dots, so dials side by side line up
 	const textX = left + 2 * r + gap;
 	const parts = [
-		`<rect width="200" height="100" fill="${flash ? color : COLORS.background}"/>`,
+		`<rect width="200" height="100" fill="${STRIP}"/>`,
+		`<rect x="3" y="3" width="194" height="94" rx="12" fill="${flash ? color : PANEL}"/>`,
 		symbol(card.icon, left + r, cy, r, color, flash),
-		`<circle cx="${(left + r).toFixed(1)}" cy="${cy}" r="${r}" fill="none" stroke="${flash ? COLORS.background : color}" stroke-width="3"/>`,
-		valueSvg(value, textX, lines ? cy : cy - 9, "start", ink, flash ? COLORS.background : SOFT),
-		lines ? "" : `<text x="${textX.toFixed(1)}" y="${cy + 21}" font-family="${FONT}" font-size="15" font-weight="600" fill="${soft}">${escape(label)}</text>`,
-		paging ? dots(steps, 100, 89, flash ? COLORS.background : color) : "",
+		`<circle cx="${(left + r).toFixed(1)}" cy="${cy}" r="${r}" fill="none" stroke="${flash ? COLORS.background : COLORS[ring ?? card.tone]}" stroke-width="3"/>`,
+		valueSvg(value, textX, lines ? cy : twoLabels ? cy - 14 : cy - 9, "start", ink, flash ? COLORS.background : SOFT),
+		lines ? "" : labelSvg(label, textX, twoLabels ? cy + 14 : cy + 21, "start", soft),
+		paging ? dots(steps, 100, 87, flash ? COLORS.background : color) : "",
 	];
 	return svg(200, 100, parts);
 }

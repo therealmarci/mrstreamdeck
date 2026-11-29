@@ -8,22 +8,30 @@
 <body>
 	<!-- The player cards (server, chunk loader, statistics): contents to choose and sort, time per page. -->
 	<section class="key card" data-action="at.marcelr.mradmin.server at.marcelr.mradmin.chunkloader at.marcelr.mradmin.stats" hidden>
-		<h2 data-t="contentsTitle"></h2>
-		<ul id="contents" class="toggles"></ul>
-		<p class="hint wide" id="contentsHint"></p>
-
-		<h2 data-t="displayTitle"></h2>
-		<div class="item">
-			<span class="label" data-t="seconds"></span>
-			<div class="value seg" id="seconds">
-				<button type="button" data-value="3">3 s</button>
-				<button type="button" data-value="5">5 s</button>
-				<button type="button" data-value="8">8 s</button>
-				<button type="button" data-value="15">15 s</button>
-				<button type="button" data-value="30">30 s</button>
+		<div class="block">
+			<h2 id="contentsTitle"></h2>
+			<div class="panel">
+				<ul id="contents" class="toggles"></ul>
 			</div>
+			<p class="note" id="contentsHint"></p>
 		</div>
-		<p class="hint" data-t="secondsHint"></p>
+
+		<div class="block" id="displayBlock">
+			<h2 data-t="displayTitle"></h2>
+			<div class="panel">
+				<div class="line">
+					<span data-t="seconds"></span>
+					<div class="seg" id="seconds">
+						<button type="button" data-value="3">3 s</button>
+						<button type="button" data-value="5">5 s</button>
+						<button type="button" data-value="8">8 s</button>
+						<button type="button" data-value="15">15 s</button>
+						<button type="button" data-value="30">30 s</button>
+					</div>
+				</div>
+			</div>
+			<p class="note" data-t="secondsHint"></p>
+		</div>
 	</section>
 
 	<!-- Settings of the team keys - only the block of the action is shown. -->
@@ -68,11 +76,14 @@
 	</section>
 
 	<!-- Connection: the same for every key (the plugin keeps one connection) - folded while connected. -->
-	<section id="connection">
+	<section id="connection" class="block">
+		<h2 data-t="connection"></h2>
 		<details id="connBox">
-			<summary>
-				<span class="summary-title" data-t="connection"></span>
-				<span id="status" class="status"></span>
+			<summary class="panel conn">
+				<span id="dot" class="dot"></span>
+				<span class="who"><span id="who"></span><span id="where"></span></span>
+				<span id="mode" class="badge" hidden></span>
+				<span class="chevron">›</span>
 			</summary>
 
 			<div id="setup" hidden>

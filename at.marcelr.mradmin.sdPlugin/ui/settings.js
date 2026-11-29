@@ -19,8 +19,8 @@ const TEXTS = {
 		"status.setup": "Nicht verbunden",
 		"status.linking": "Wartet auf Bestätigung",
 		"status.ok": "Verbunden als {player}",
-		"mode.view": "nur anzeigen",
-		"mode.control": "darf schalten",
+		"mode.view": "Nur anzeigen",
+		"mode.control": "Darf schalten",
 		"status.offline": "Server nicht erreichbar",
 		"status.signed-out": "Abgemeldet - neu verbinden",
 		"status.no-permission": "Kein Recht (mradmin.deck)",
@@ -40,12 +40,14 @@ const TEXTS = {
 		announceHint: "Zweimal drücken sendet die Vorlage. Nur Vorlagen ohne einzusetzende Werte.",
 		tile: "Taste",
 		contentsTitle: "Inhalt",
+		loaderTitle: "Chunkloader",
 		displayTitle: "Anzeige",
 		settingsTitle: "Einstellungen",
 		seconds: "Pro Seite",
 		secondsHint: "Gilt, wenn mehrere Inhalte an sind - sie wechseln dann nach dieser Zeit. Ein Inhalt bleibt fest stehen.",
 		"hint.server": "Ziehen ändert die Reihenfolge. Warnungen stehen immer zuerst, eine laufende Wartung verdrängt alle anderen Seiten.",
-		"hint.chunkloader": "Ziehen ändert die Reihenfolge. Drücken schaltet den gerade gezeigten Chunkloader an oder aus.",
+		"hint.chunkloader": "Drücken schaltet den Chunkloader an oder aus. Am Drehregler wählt Drehen einen anderen.",
+		"conn.ok": "verbunden",
 		"hint.stats": "Ziehen ändert die Reihenfolge. Große Zahlen werden gerundet (12,3 Tsd.).",
 		drag: "Ziehen zum Sortieren",
 		auto: "Automatisch (erste)",
@@ -67,8 +69,8 @@ const TEXTS = {
 		"status.setup": "Not connected",
 		"status.linking": "Waiting for confirmation",
 		"status.ok": "Connected as {player}",
-		"mode.view": "view only",
-		"mode.control": "may switch",
+		"mode.view": "View only",
+		"mode.control": "May switch",
 		"status.offline": "Server unreachable",
 		"status.signed-out": "Signed out - connect again",
 		"status.no-permission": "No permission (mradmin.deck)",
@@ -88,12 +90,14 @@ const TEXTS = {
 		announceHint: "Press twice to send the template. Only templates without values to fill in.",
 		tile: "Key",
 		contentsTitle: "Contents",
+		loaderTitle: "Chunk loader",
 		displayTitle: "Display",
 		settingsTitle: "Settings",
 		seconds: "Per page",
 		secondsHint: "Counts when several contents are on - they then change after this time. A single content stays.",
 		"hint.server": "Drag to change the order. Warnings always come first, a running maintenance replaces all other pages.",
-		"hint.chunkloader": "Drag to change the order. Pressing switches the chunk loader shown on or off.",
+		"hint.chunkloader": "Pressing switches the chunk loader on or off. On a dial, turning picks another one.",
+		"conn.ok": "connected",
 		"hint.stats": "Drag to change the order. Big numbers are rounded (12.3k).",
 		drag: "Drag to sort",
 		auto: "Automatic (first)",
@@ -188,9 +192,18 @@ function show(s) {
 		lastStatus = s.status;
 	}
 	const tone = s.status === "ok" ? "ok" : s.status === "linking" ? "warn" : s.status === "setup" ? "" : "bad";
-	$("status").className = "status " + tone;
-	$("status").textContent = t("status." + s.status, { player: s.player + (s.server ? " · " + s.server : "") })
-		+ (s.status === "ok" ? " · " + t(s.control ? "mode.control" : "mode.view") : "");
+	$("dot").className = "dot " + tone;
+	if (s.status === "ok") {
+		$("who").textContent = s.player;
+		$("where").textContent = s.server ? " · " + s.server : "";
+		$("mode").hidden = false;
+		$("mode").textContent = t(s.control ? "mode.control" : "mode.view");
+		$("mode").className = "badge" + (s.control ? " on" : "");
+	} else {
+		$("who").textContent = t("status." + s.status, { player: s.player });
+		$("where").textContent = "";
+		$("mode").hidden = true;
+	}
 	$("setup").hidden = !["setup", "signed-out", "off", "offline", "no-permission"].includes(s.status) || (s.status === "offline" && s.player);
 	$("linking").hidden = s.status !== "linking";
 	$("connected").hidden = !["ok", "offline", "no-permission"].includes(s.status) || !s.player;
@@ -239,7 +252,9 @@ function setupCard() {
 	if (card.hidden) {
 		return;
 	}
-	$("contentsHint").textContent = t("hint." + actionId.split(".").pop());
+	const kind = actionId.split(".").pop();
+	$("contentsHint").textContent = t("hint." + kind);
+	$("contentsTitle").textContent = t(kind === "chunkloader" ? "loaderTitle" : "contentsTitle");
 	const seconds = String(settings.seconds ?? "5");
 	for (const button of $("seconds").querySelectorAll("button")) {
 		button.classList.toggle("active", button.dataset.value === seconds);
@@ -283,24 +298,39 @@ function contents(options) {
 		return;
 	}
 	defaults = Array.isArray(options.defaults) ? options.defaults : [];
+	const single = options.single === true;
+	$("displayBlock").hidden = single;
 	const key = JSON.stringify(list);
 	if (key === contentsKey || dragged) {
 		return;
 	}
 	contentsKey = key;
-	const chosen = new Set(Array.isArray(settings.contents) ? settings.contents : defaults);
+	let chosen = new Set(Array.isArray(settings.contents) ? settings.contents : defaults);
+	if (single && chosen.size > 1) {
+		chosen = new Set([...chosen].slice(0, 1));
+	}
 	const order = Array.isArray(settings.order) ? settings.order : [];
 	const rank = (value) => (order.includes(value) ? order.indexOf(value) : Number.MAX_SAFE_INTEGER);
 	const sorted = list.map((choice, i) => ({ choice, i })).sort((a, b) => rank(a.choice.value) - rank(b.choice.value) || a.i - b.i);
 	const ul = $("contents");
 	ul.innerHTML = sorted.length === 0 ? `<li class="empty">${escape(t("nothing"))}</li>` : sorted.map(({ choice }) => `
-		<li draggable="true" data-value="${escape(choice.value)}">
-			<span class="grip" title="${escape(t("drag"))}">⋮⋮</span>
+		<li draggable="${single ? "false" : "true"}" data-value="${escape(choice.value)}">
+			${single ? "" : `<span class="grip" title="${escape(t("drag"))}">⋮⋮</span>`}
 			<span class="name">${escape(choice.label)}</span>
 			<label class="switch"><input type="checkbox"${chosen.has(choice.value) ? " checked" : ""} /><span></span></label>
 		</li>`).join("");
 	for (const row of ul.querySelectorAll("li[data-value]")) {
-		row.querySelector("input").addEventListener("change", saveContents);
+		row.querySelector("input").addEventListener("change", (event) => {
+			if (single) {
+				// one loader at a time: switching one on switches the others off
+				for (const other of ul.querySelectorAll("input")) {
+					if (other !== event.target) {
+						other.checked = false;
+					}
+				}
+			}
+			saveContents();
+		});
 		row.addEventListener("dragstart", (event) => {
 			dragged = row;
 			row.classList.add("dragging");

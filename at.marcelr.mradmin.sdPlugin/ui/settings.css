@@ -149,9 +149,24 @@ code {
 	color: #fff;
 }
 
-/* Section headings: small, quiet, the same left edge as the fields. */
+/* Blocks: a small heading, a panel with the controls, a short note below - the same rhythm for every key. */
+section + section {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: 0;
+}
+
+.block,
+section.key > h2 {
+	margin-left: 12px;
+}
+
+.block {
+	margin-bottom: 14px;
+}
+
 h2 {
-	margin: 10px 0 4px 12px;
+	margin: 4px 0 6px 2px;
 	font-size: 8pt;
 	font-weight: 600;
 	letter-spacing: 0.06em;
@@ -159,18 +174,21 @@ h2 {
 	color: var(--muted);
 }
 
-section:first-of-type h2:first-child {
-	margin-top: 2px;
+.panel {
+	border-radius: 6px;
+	background: #363636;
 }
 
-.hint.wide {
-	margin-left: 12px;
+.note {
+	margin: 6px 2px 0;
+	color: var(--muted);
+	line-height: 1.4;
 }
 
 /* The contents of a card: one row each - grip to drag, name, switch. */
 .toggles {
-	margin: 0 0 0 12px;
-	padding: 0;
+	margin: 0;
+	padding: 2px 0;
 	list-style: none;
 }
 
@@ -178,30 +196,25 @@ section:first-of-type h2:first-child {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	height: 28px;
-	padding: 0 6px 0 4px;
-	border-radius: 4px;
-	background: #353535;
+	height: 30px;
+	padding: 0 10px 0 8px;
 }
 
 .toggles li + li {
-	margin-top: 3px;
+	border-top: 1px solid #2e2e2e;
 }
 
 .toggles li.dragging {
-	opacity: 0.5;
-	outline: 1px dashed var(--accent);
+	opacity: 0.4;
 }
 
 .toggles li.empty {
-	padding-left: 10px;
 	color: var(--muted);
-	background: none;
 }
 
 .grip {
 	flex: none;
-	width: 12px;
+	width: 10px;
 	color: #6f6f6f;
 	font-size: 10pt;
 	letter-spacing: -2px;
@@ -267,9 +280,23 @@ section:first-of-type h2:first-child {
 	background: #fff;
 }
 
-/* A row of buttons where exactly one is chosen (time per page). */
+/* One line in a panel: name left, control right (time per page). */
+.line {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 8px;
+}
+
+.line > span {
+	flex: none;
+	color: var(--muted);
+}
+
+/* A row of buttons where exactly one is chosen. */
 .seg {
 	display: flex;
+	flex: 1;
 }
 
 .seg button {
@@ -277,12 +304,12 @@ section:first-of-type h2:first-child {
 	min-width: 0;
 	padding: 0;
 	border-radius: 0;
-	background: var(--field);
+	background: #444;
 	color: var(--text);
 }
 
 .seg button + button {
-	border-left: 1px solid var(--bg);
+	border-left: 1px solid #363636;
 }
 
 .seg button:first-child {
@@ -298,25 +325,87 @@ section:first-of-type h2:first-child {
 	color: #fff;
 }
 
-/* The connection: one line with its state, unfolds for setting up. */
+/* The connection: one compact row (dot, player · server, mode), unfolds for setting up. */
 #connBox {
 	margin: 0;
 }
 
-#connBox > summary {
+summary.conn {
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	padding: 6px 0 6px 12px;
-	color: var(--text);
+	gap: 8px;
+	height: 32px;
+	padding: 0 10px;
+	list-style: none;
+	cursor: pointer;
 }
 
-.summary-title {
-	font-size: 8pt;
-	font-weight: 600;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
+summary.conn::-webkit-details-marker {
+	display: none;
+}
+
+.dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--muted);
+}
+
+.dot.ok {
+	background: var(--good);
+}
+
+.dot.warn {
+	background: var(--warn);
+}
+
+.dot.bad {
+	background: var(--bad);
+}
+
+.who {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#where {
 	color: var(--muted);
+}
+
+.badge {
+	flex: none;
+	padding: 1px 7px;
+	border-radius: 8px;
+	background: #444;
+	color: var(--muted);
+	font-size: 8pt;
+}
+
+.badge.on {
+	background: rgba(59, 139, 240, 0.25);
+	color: #cfe1fb;
+}
+
+.chevron {
+	flex: none;
+	color: var(--muted);
+	transition: transform 0.15s;
+}
+
+#connBox[open] .chevron {
+	transform: rotate(90deg);
+}
+
+#connBox > :not(summary) {
+	margin-left: -12px;
+}
+
+#connBox[open] > summary {
+	margin-bottom: 6px;
 }
 
 details.inner {

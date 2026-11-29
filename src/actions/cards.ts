@@ -43,12 +43,6 @@ type Page = Card & { id: string; page?: string; first?: boolean; exclusive?: boo
 /** One content to choose in the settings window. */
 type Choice = { value: string; label: string };
 
-/** The most important state among pages: a problem, else attention, else all good (calm otherwise). */
-function worst(pages: Page[]): Tone {
-	const tones = new Set(pages.map((p) => p.tone));
-	return tones.has("bad") ? "bad" : tones.has("warn") ? "warn" : tones.has("good") ? "good" : tones.has("info") ? "info" : "off";
-}
-
 /**
  * A player card: works as a key and as a dial of the Stream Deck + (touch strip). The player chooses one or more
  * contents in its settings and drags them into an order; with more than one the card goes through them at the chosen
@@ -70,6 +64,18 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 
 	/** What the card shows without any page. */
 	protected abstract empty(state: DeckState, chosenNothing: boolean): Page;
+
+	/**
+	 * The colour of the frame (key) and of the ring (dial): the state of the whole card, decided by the card - not by
+	 * the page shown, so it does not flicker while the card goes through its pages.
+	 */
+	protected abstract ring(state: DeckState, shown: Page | undefined): Tone;
+
+	/**
+	 * Exactly one content (the chunk loader card): the key shows the chosen one and never goes through pages; on a dial,
+	 * turning picks among all of them and stays there.
+	 */
+	protected single = false;
 
 	/** A press on the page shown - by default opens its page of the web interface. */
 	protected async use(_action: Action<CardSettings>, _state: DeckState, page: Page | undefined): Promise<void> {
@@ -110,22 +116,29 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 		return { icon: page.icon, title: page.label, value: page.value, detail: page.sub, tone: page.tone };
 	}
 
-	/** The page shown now, the page dots and - for a key going through pages - one steady frame colour. */
-	private current(action: Action<CardSettings>, state: DeckState, settings: CardSettings): { page: Page; steps?: Steps; frame?: Tone } {
+	/** The page shown now, the page dots and the colour of frame/ring. */
+	private current(action: Action<CardSettings>, state: DeckState, settings: CardSettings): { page: Page; steps?: Steps; ring: Tone } {
+		const dial = action.isDial() ? this.dials.get(action.id) : undefined;
+		if (this.single && dial) {
+			// a dial of a single-content card: turning picks among all contents and stays
+			const all = this.items(state);
+			if (all.length > 0) {
+				const index = ((dial.pick % all.length) + all.length) % all.length;
+				return { page: all[index]!, steps: { index, count: all.length }, ring: this.ring(state, all[index]) };
+			}
+		}
 		const pages = this.pages(state, settings);
 		if (pages.length === 0) {
-			return { page: this.empty(state, Array.isArray(settings.contents) && settings.contents.length === 0) };
+			return { page: this.empty(state, Array.isArray(settings.contents) && settings.contents.length === 0), ring: this.ring(state, undefined) };
 		}
-		if (pages.length === 1) {
-			return { page: pages[0]! };
+		if (pages.length === 1 || this.single) {
+			return { page: pages[0]!, ring: this.ring(state, pages[0]) };
 		}
 		let index = Math.floor(Date.now() / this.seconds(settings)) % pages.length;
-		const dial = action.isDial() ? this.dials.get(action.id) : undefined;
 		if (dial && Date.now() - dial.turned < HOLD_MILLIS) {
 			index = ((dial.pick % pages.length) + pages.length) % pages.length;
 		}
-		const steps = { index, count: pages.length };
-		return { page: pages[index]!, steps, frame: action.isKey() ? worst(pages) : undefined };
+		return { page: pages[index]!, steps: { index, count: pages.length }, ring: this.ring(state, pages[index]) };
 	}
 
 	protected override async draw(action: Action<CardSettings>, settings: CardSettings): Promise<void> {
@@ -133,18 +146,18 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 		const state = connection.state;
 		let card: Card;
 		let steps: Steps | undefined;
-		let frame: Tone | undefined;
+		let ring: Tone | undefined;
 		if (status) {
 			card = { icon: status.icon, label: status.title, value: status.value, sub: status.detail, tone: status.tone ?? "info" };
 		} else if (!state) {
 			return;
 		} else {
-			({ page: card, steps, frame } = this.current(action, state, settings));
+			({ page: card, steps, ring } = this.current(action, state, settings));
 		}
 		if (action.isDial()) {
-			await action.setFeedback({ canvas: cardDial(card, steps) });
+			await action.setFeedback({ canvas: cardDial(card, steps, ring) });
 		} else if (action.isKey()) {
-			await action.setImage(cardKey(card, steps, frame));
+			await action.setImage(cardKey(card, steps, ring));
 			await action.setTitle("");
 		}
 	}
@@ -155,7 +168,7 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 
 	/** The settings window gets the contents to choose from and which ones count as chosen when nothing is set. */
 	protected override options(state: DeckState | null): JsonValue {
-		return { contents: this.choices(state), defaults: this.defaults(state) };
+		return { contents: this.choices(state), defaults: this.defaults(state), single: this.single };
 	}
 
 	// ------------------------------------------------------------- events
@@ -187,8 +200,14 @@ abstract class CardAction extends MRadminAction<CardSettings> {
 			return;
 		}
 		const dial = this.dials.get(ev.action.id);
-		const start = dial && Date.now() - dial.turned < HOLD_MILLIS ? dial.pick
-			: Math.floor(Date.now() / this.seconds(ev.payload.settings));
+		let start: number;
+		if (this.single) {
+			const all = this.items(connection.state);
+			const chosen = this.chosen(connection.state, ev.payload.settings)[0];
+			start = dial ? dial.pick : Math.max(0, all.findIndex((p) => p.id === chosen));
+		} else {
+			start = dial && Date.now() - dial.turned < HOLD_MILLIS ? dial.pick : Math.floor(Date.now() / this.seconds(ev.payload.settings));
+		}
 		this.dials.set(ev.action.id, { pick: start + ev.payload.ticks, turned: Date.now() });
 		await this.draw(ev.action, ev.payload.settings);
 	}
@@ -308,6 +327,18 @@ export class ServerCard extends CardAction {
 		return pages;
 	}
 
+	/** Blue in normal times, orange during a maintenance or with a restart in the next 5 minutes, red with a warning. */
+	protected override ring(state: DeckState): Tone {
+		if ((state.alerts ?? []).length > 0) {
+			return "bad";
+		}
+		const restart = state.restart;
+		if (state.maintenance?.phase === "active" || (restart && restart.at - connection.now() <= 5 * 60_000)) {
+			return "warn";
+		}
+		return "info";
+	}
+
 	protected override choices(): Choice[] {
 		return SERVER_CONTENTS.map((id) => ({ value: id, label: t(`content.${id}`) }));
 	}
@@ -326,11 +357,21 @@ export class ServerCard extends CardAction {
 const loaders = (state: DeckState | null): DeckTile[] => (state?.tiles ?? []).filter((tile) => tile.kind === "chunkloader");
 
 /**
- * Chunk loaders: one or more of the player's loaders, own or invited to (MRchunks through MRadmin) - a press switches
- * the one shown on or off. Default: the first loader.
+ * Chunk loader: one of the player's loaders, own or invited to (MRchunks through MRadmin) - a press switches it on or
+ * off. Default: the first loader. On a dial, turning picks another loader.
  */
 @action({ UUID: "at.marcelr.mradmin.chunkloader" })
 export class ChunkloaderCard extends CardAction {
+	protected override single = true;
+
+	/**
+	 * The state of the loader shown: green running, grey off, orange paused (all loaders paused by an admin, server
+	 * pause) or switched off by lag, red locked.
+	 */
+	protected override ring(_state: DeckState, shown: Page | undefined): Tone {
+		return shown?.tone ?? "off";
+	}
+
 	protected override items(state: DeckState): Page[] {
 		const control = this.mayControl(state);
 		return loaders(state).map((tile) => ({
@@ -406,6 +447,11 @@ export class StatsCard extends CardAction {
 
 	protected override defaults(): string[] {
 		return ["play-time"];
+	}
+
+	/** Statistics have no state - always blue. */
+	protected override ring(): Tone {
+		return "info";
 	}
 
 	protected override empty(_state: DeckState, chosenNothing: boolean): Page {

@@ -2,12 +2,12 @@
 
 There are three cards for players. Each works as a **normal key** and, on the **Stream Deck +**, as a **dial** with the display above it.
 
-Every card shows a symbol in a coloured circle at the top, the value large in the middle (units like "min" small next to it) and the label below. A coloured frame all around the card shows the state - easy to see from an angle too: **green** all good, **yellow** attention, **red** problem, **blue** note, **grey** off or nothing going on. If a card has several pages, dots at the bottom show them - the large dot is the page shown right now. The frame does not change with every page but shows the most important state of all pages (red before yellow before green). Long texts (e.g. warnings) wrap into two lines.
+Every card shows a symbol in a coloured circle at the top, the value large in the middle (units like "min" small next to it) and the label below. A coloured frame all around the card shows the state - easy to see from an angle too (colours see [below](#what-the-colours-mean)). If a card has several pages, dots at the bottom show them - the large dot is the page shown right now. Long texts (warnings, names of chunk loaders) first get smaller and then wrap into two lines.
 
 | Card | Shows | Press (key) |
 |---|---|---|
 | **Server** | warnings, maintenance, players online, TPS, next restart and inbox - see [below](#the-contents-of-the-server-card) | opens the matching page of the web interface |
-| **Chunk loader** | name, state (on, off, locked …) and size of your chunk loaders - your own or ones you are invited to | **switches the one shown on or off** (only if the Stream Deck [may switch](verbinden.md#view-only-or-also-switch)) |
+| **Chunk loader** | name, state (on, off, locked …) and size of one of your chunk loaders - your own or one you are invited to | **switches it on or off** (only if the Stream Deck [may switch](verbinden.md#view-only-or-also-switch)) |
 | **Statistics** | your game statistics - big numbers rounded: from 10,000 "12.3k", from a million "1.23M" | statistics page |
 
 The chunk loader card only exists if the server has MRchunks.
@@ -15,14 +15,18 @@ The chunk loader card only exists if the server has MRchunks.
 ## Setting up a card
 The settings window of a card (click the key in the Stream Deck app) is built the same way for all three:
 
-- **Contents:** all possible contents one below the other, each with a switch. Switch one or several on. To change the order, drag a row by the grip on the left to another place.
+- **Contents:** all possible contents one below the other, each with a switch. Switch one or several on. To change the order, drag a row by the grip on the left to another place. For the **chunk loader** you choose exactly one loader - the key does not change through them.
 - **Display:** **Per page** sets how long each content stays (3 to 30 seconds, default 5). With only one content the card stays fixed.
-- **Connection:** at the very bottom; while the Stream Deck is connected, just one line with its state.
+- **Connection:** at the very bottom; while the Stream Deck is connected, a compact line with player, server and whether the Stream Deck may switch things. A click unfolds it.
 
 Without a choice of your own, the server card shows all contents, the chunk loader card your first chunk loader and the statistics card the play time.
 
-> [!TIP]
-> Several chunk loaders on one key: pressing always switches the one shown right now.
+## What the colours mean
+| Card | Colour of the frame |
+|---|---|
+| **Server** | **blue** normally, **orange** during a maintenance or when a restart comes within the next 5 minutes, **red** with a warning - whatever page is shown |
+| **Chunk loader** | **green** running, **grey** off, **orange** paused (all loaders stopped by the team) or switched off because of lag, **red** locked for going over its limits |
+| **Statistics** | always **blue** |
 
 ## The contents of the server card
 | Content | Shows |
@@ -37,12 +41,12 @@ Without a choice of your own, the server card shows all contents, the chunk load
 Warnings and maintenance only appear while there are any. While a maintenance runs, the server card shows **only the maintenance** with the time until its end.
 
 ## Stream Deck +
-As a dial, every card shows the same on the display - symbol and value centred side by side, the state as a coloured ring around the symbol:
+As a dial, every card shows the same on the display - each dial on a dark panel of its own, symbol and value centred side by side, the state as a coloured ring around the symbol (the same colours as the frame of the key):
 
 | Dial | Turn | Press / tap |
 |---|---|---|
 | **Server** | goes through the contents switched on (after 15 seconds it goes on by itself) | opens the matching page of the web interface |
-| **Chunk loader** | goes through the chunk loaders switched on | **switches the one shown on or off** |
+| **Chunk loader** | picks another of your chunk loaders (stays there) | **switches the one shown on or off** |
 | **Statistics** | goes through the statistics switched on | statistics page |
 
 For the team there are also **Performance live** and **Restart** as dials - see [Keys for the team](team-tasten.md#stream-deck-).
