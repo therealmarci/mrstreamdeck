@@ -2,14 +2,14 @@
  * The touch strip of a dial on the Stream Deck + (200 x 100 per dial) in the same quiet look as the keys: a header
  * with symbol and title, then a big curve, a list or a value with a bar - and the state as a stripe at the bottom.
  */
-import { COLORS, escape, fit, FONT, ICONS, type Icon, type Tone } from "./render";
+import { COLORS, escape, fit, FONT, ICONS, type Icon, svgUrl, type Tone } from "./render";
 
 const W = 200;
 const H = 100;
 
 function frame(tone: Tone, body: string[]): string {
 	const color = COLORS[tone];
-	return "data:image/svg+xml;charset=utf8," + encodeURIComponent([
+	return svgUrl([
 		`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`,
 		`<rect width="${W}" height="${H}" fill="${COLORS.background}"/>`,
 		`<rect width="${W}" height="${H}" fill="${color}" opacity="0.07"/>`,

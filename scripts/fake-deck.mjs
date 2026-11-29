@@ -74,7 +74,8 @@ setTimeout(() => {
 	const cells = actions.map((a, i) => {
 		const img = images.get(`ctx${i}`);
 		if (!img) return "";
-		const svg = decodeURIComponent(img.split(",")[1]).replace(/<svg [^>]*?viewBox="([^"]+)"[^>]*>/, (_, vb) => `<svg viewBox="${vb}" width="${vb.split(" ")[2]}" height="${vb.split(" ")[3]}">`);
+		const data = img.slice(img.indexOf(",") + 1);
+		const svg = (img.includes(";base64,") ? Buffer.from(data, "base64").toString("utf8") : decodeURIComponent(data)).replace(/<svg [^>]*?viewBox="([^"]+)"[^>]*>/, (_, vb) => `<svg viewBox="${vb}" width="${vb.split(" ")[2]}" height="${vb.split(" ")[3]}">`);
 		return `<g transform="translate(${(i % 5) * step} ${Math.floor(i / 5) * 152})">${svg}</g>`;
 	});
 	const rows = Math.ceil(actions.length / 5);

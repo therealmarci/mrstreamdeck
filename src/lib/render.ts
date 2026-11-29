@@ -55,6 +55,14 @@ export type Tile = {
 
 export const FONT = "'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
+/**
+ * An SVG as a base64 data URL - the form the Stream Deck app takes everywhere: keys would also take a URL-encoded SVG,
+ * the touch strip of the Stream Deck + (pixmap in a feedback layout) only takes base64.
+ */
+export function svgUrl(svg: string): string {
+	return "data:image/svg+xml;base64," + Buffer.from(svg, "utf8").toString("base64");
+}
+
 export function escape(text: string): string {
 	return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
 }
@@ -123,7 +131,7 @@ export function render(tile: Tile): string {
 		tile.flash ? "" : `<rect x="0" y="134" width="144" height="10" fill="${color}"/>`,
 		`</svg>`,
 	];
-	return "data:image/svg+xml;charset=utf8," + encodeURIComponent(parts.join(""));
+	return svgUrl(parts.join(""));
 }
 
 /**
@@ -149,5 +157,5 @@ export function renderDial(tile: Tile, page: number, pages: number): string {
 		`<rect x="0" y="94" width="200" height="6" fill="${color}"/>`,
 		`</svg>`,
 	];
-	return "data:image/svg+xml;charset=utf8," + encodeURIComponent(parts.join(""));
+	return svgUrl(parts.join(""));
 }

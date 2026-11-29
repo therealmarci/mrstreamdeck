@@ -149,22 +149,15 @@ export abstract class MRadminAction<S extends JsonObject = JsonObject> extends S
 		}
 	}
 
-	/** Runs a press at MRadmin and shows the result (tick or warning triangle). */
+	/**
+	 * Runs a press at MRadmin. A refused press shows the warning triangle; a press that worked shows nothing extra - the
+	 * key itself changes with the state, which the press fetches right away.
+	 */
 	protected async act(action: Action<S>, body: Record<string, unknown>): Promise<void> {
 		const refused = await connection.press(body);
-		if (refused && action.isDial()) {
-			streamDeck.logger.warn(`Press refused: ${refused}`);
-			await action.showAlert();
-			return;
-		}
-		if (!action.isKey()) {
-			return;
-		}
 		if (refused) {
 			streamDeck.logger.warn(`Press refused: ${refused}`);
-			await action.showAlert();
-		} else {
-			await action.showOk();
+			await this.refuse(action);
 		}
 	}
 

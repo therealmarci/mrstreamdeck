@@ -2,7 +2,7 @@
 
 There are three cards for players. Each works as a **normal key** and, on the **Stream Deck +**, as a **dial** with the display above it.
 
-Every card shows a symbol in a coloured circle at the top, the value large in the middle (units like "min" small next to it) and the label below. The colour shows the state: **green** all good, **yellow** attention, **red** problem, **blue** note, **grey** off or nothing going on. If a card has several pages, dots replace the colour bar at the bottom - the large dot is the page shown right now. Long texts (e.g. warnings) wrap into two lines.
+Every card shows a symbol in a coloured circle at the top, the value large in the middle (units like "min" small next to it) and the label below. A coloured frame all around the card shows the state - easy to see from an angle too: **green** all good, **yellow** attention, **red** problem, **blue** note, **grey** off or nothing going on. If a card has several pages, dots at the bottom show them - the large dot is the page shown right now. Long texts (e.g. warnings) wrap into two lines.
 
 | Card | Shows | Press (key) |
 |---|---|---|

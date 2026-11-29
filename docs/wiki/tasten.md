@@ -2,7 +2,7 @@
 
 Für Spieler gibt es drei Kacheln. Jede geht als **normale Taste** und auf dem **Stream Deck +** als **Drehregler** mit dem Display darüber.
 
-Jede Kachel zeigt oben ein Symbol im farbigen Kreis, in der Mitte groß den Wert (Einheiten wie „min“ klein daneben) und darunter die Beschriftung. Die Farbe zeigt den Zustand: **grün** alles gut, **gelb** Achtung, **rot** Problem, **blau** Hinweis, **grau** aus oder nichts los. Hat eine Kachel mehrere Seiten, stehen unten Punkte statt des Farbbalkens - der große Punkt ist die Seite, die gerade zu sehen ist. Lange Texte (z.B. Warnungen) brechen in zwei Zeilen um.
+Jede Kachel zeigt oben ein Symbol im farbigen Kreis, in der Mitte groß den Wert (Einheiten wie „min“ klein daneben) und darunter die Beschriftung. Ein farbiger Rahmen rund um die Kachel zeigt den Zustand - auch schräg von der Seite gut zu sehen: **grün** alles gut, **gelb** Achtung, **rot** Problem, **blau** Hinweis, **grau** aus oder nichts los. Hat eine Kachel mehrere Seiten, stehen unten Punkte - der große Punkt ist die Seite, die gerade zu sehen ist. Lange Texte (z.B. Warnungen) brechen in zwei Zeilen um.
 
 | Kachel | Zeigt | Drücken (Taste) |
 |---|---|---|

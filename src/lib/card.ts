@@ -1,11 +1,12 @@
 /**
  * The player cards (server, chunk loader, statistics) in design B "centred with symbol" - made to be read at the real
  * size of a key (72 px on a Stream Deck MK.2): the symbol in a tinted circle at the top, the value as the hero in the
- * middle (a unit like "min" small next to it), the label below, the state as a short bar - or, when the card goes
- * through several pages, as dots. Type comes in fixed steps (never squeezed to fit); long texts wrap into two lines.
+ * middle (a unit like "min" small next to it), the label below, the state as a frame all around (readable from any
+ * angle) and page dots when the card goes through several pages. Type comes in fixed steps (never squeezed to fit);
+ * long texts wrap into two lines.
  * The same card is drawn for a key (144 x 144) and, laid out side by side, for the touch strip of a dial (200 x 100).
  */
-import { COLORS, escape, FONT, ICONS, type Icon, measure as rough, type Tone } from "./render";
+import { COLORS, escape, FONT, ICONS, type Icon, measure as rough, svgUrl, type Tone } from "./render";
 
 export type Card = {
 	icon: Icon;
@@ -20,10 +21,12 @@ export type Card = {
 	flash?: boolean;
 };
 
-/** Where in a row of pages the card is (dots instead of the bar). */
+/** Where in a row of pages the card is (page dots). */
 export type Steps = { index: number; count: number };
 
 const SOFT = "#c4cbd6";
+/** The label under the value - brighter than the grey of small texts, which is hard to read on the device. */
+const LABEL = "#d3d9e2";
 
 /** Width of a text at weight 500-600: the rough measure of the keys is made for extra bold and runs about 15 % wide. */
 function measure(text: string, size: number, bold = false): number {
@@ -125,8 +128,13 @@ function symbol(icon: Icon, cx: number, cy: number, r: number, color: string, fl
 }
 
 function svg(w: number, h: number, body: string[]): string {
-	return "data:image/svg+xml;charset=utf8," + encodeURIComponent(
+	return svgUrl(
 		`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body.join("")}</svg>`);
+}
+
+/** The state as a frame all around the card - readable from any angle, unlike a thin bar at the bottom. */
+function frame(w: number, h: number, inset: number, stroke: number, radius: number, color: string): string {
+	return `<rect x="${inset}" y="${inset}" width="${w - 2 * inset}" height="${h - 2 * inset}" rx="${radius}" fill="none" stroke="${color}" stroke-width="${stroke}"/>`;
 }
 
 /** The card on a key (144 x 144). */
@@ -134,39 +142,40 @@ export function cardKey(card: Card, steps?: Steps): string {
 	const color = COLORS[card.tone];
 	const flash = card.flash === true;
 	const ink = flash ? COLORS.background : COLORS.text;
-	const soft = flash ? COLORS.background : COLORS.muted;
-	const value = layoutValue(card, [44, 36, 30], [20, 17], 128);
-	const label = card.label;
-	const labelText = measure(label, 15) <= 128 ? label : shorten(label, 15, 128);
+	const soft = flash ? COLORS.background : LABEL;
+	const value = layoutValue(card, [42, 34, 28], [19, 16], 116);
+	const labelText = measure(card.label, 19) <= 116 ? card.label : shorten(card.label, 19, 116);
 	const lines = value.kind === "lines";
+	const paging = steps !== undefined && steps.count > 1;
 	const parts = [
 		`<rect width="144" height="144" fill="${flash ? color : COLORS.background}"/>`,
-		symbol(card.icon, 72, 30, 17, color, flash),
-		valueSvg(value, 72, lines ? 88 : 82, "middle", ink, flash ? COLORS.background : SOFT),
-		lines ? "" : `<text x="72" y="120" text-anchor="middle" font-family="${FONT}" font-size="15" font-weight="500" fill="${soft}">${escape(labelText)}</text>`,
-		steps && steps.count > 1 ? dots(steps, 72, 136, flash ? COLORS.background : color)
-			: `<rect x="48" y="134" width="48" height="4" rx="2" fill="${flash ? COLORS.background : color}"/>`,
+		flash ? "" : frame(144, 144, 4, 7, 22, color),
+		symbol(card.icon, 72, 34, 16, color, flash),
+		valueSvg(value, 72, lines ? (paging ? 84 : 88) : (paging ? 72 : 78), "middle", ink, flash ? COLORS.background : SOFT),
+		lines ? "" : `<text x="72" y="${paging ? 112 : 116}" text-anchor="middle" font-family="${FONT}" font-size="19" font-weight="600" fill="${soft}">${escape(labelText)}</text>`,
+		paging ? dots(steps, 72, 126, flash ? COLORS.background : color) : "",
 	];
 	return svg(144, 144, parts);
 }
 
-/** The card on the touch strip of a dial (200 x 100): symbol left, value and caption beside it. */
+/** The card on the touch strip of a dial (200 x 100): symbol left, value and caption beside it, framed like a key. */
 export function cardDial(card: Card, steps?: Steps): string {
 	const color = COLORS[card.tone];
 	const flash = card.flash === true;
 	const ink = flash ? COLORS.background : COLORS.text;
-	const soft = flash ? COLORS.background : COLORS.muted;
-	const value = layoutValue(card, [34, 28, 24], [17, 15], 128);
+	const soft = flash ? COLORS.background : LABEL;
+	const value = layoutValue(card, [32, 27, 23], [16, 14], 118);
 	const captionFull = [card.label, card.sub].filter(Boolean).join(" · ");
-	const caption = measure(captionFull, 13) <= 128 ? captionFull : shorten(captionFull, 13, 128);
+	const caption = measure(captionFull, 15) <= 112 ? captionFull : shorten(captionFull, 15, 112);
 	const lines = value.kind === "lines";
+	const paging = steps !== undefined && steps.count > 1;
 	const parts = [
 		`<rect width="200" height="100" fill="${flash ? color : COLORS.background}"/>`,
-		symbol(card.icon, 32, 46, 20, color, flash),
-		valueSvg(value, 64, lines ? 46 : 42, "start", ink, flash ? COLORS.background : SOFT),
-		lines ? "" : `<text x="64" y="72" font-family="${FONT}" font-size="13" font-weight="500" fill="${soft}">${escape(caption)}</text>`,
-		steps && steps.count > 1 ? dots(steps, 128, 90, flash ? COLORS.background : color)
-			: `<rect x="64" y="86" width="40" height="3" rx="1.5" fill="${flash ? COLORS.background : color}"/>`,
+		flash ? "" : frame(200, 100, 3, 5, 14, color),
+		symbol(card.icon, 38, 50, 18, color, flash),
+		valueSvg(value, 70, lines ? 46 : (paging ? 38 : 42), "start", ink, flash ? COLORS.background : SOFT),
+		lines ? "" : `<text x="70" y="${paging ? 64 : 70}" font-family="${FONT}" font-size="15" font-weight="600" fill="${soft}">${escape(caption)}</text>`,
+		paging ? dots(steps, 129, 81, flash ? COLORS.background : color) : "",
 	];
 	return svg(200, 100, parts);
 }
